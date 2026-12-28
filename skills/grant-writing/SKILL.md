@@ -1,7 +1,7 @@
 ---
 name: grant-writing
 description: "Write and check a research proposal: aims that each carry a hypothesis, an approach and a deliverable, a fit argument for the funder, a budget that matches the work, and the reviewer objections answered before they are raised. Use when applying for a grant, a fellowship, a travel award, or an internal studentship."
-license: unset
+license: MIT
 metadata:
   origin: original
   written-by: this repository

@@ -1,7 +1,7 @@
 ---
 name: plain-language-summary
 description: "Write the version of the paper for people outside the field: what was asked, what was done, what was found, what it does not mean. Use for the abstract's last sentence, a press note, a department page, a funding report, or any time someone asks what the paper is about in one paragraph."
-license: unset
+license: MIT
 metadata:
   origin: original
   written-by: this repository

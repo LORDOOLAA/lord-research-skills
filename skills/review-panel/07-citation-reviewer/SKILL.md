@@ -2,6 +2,7 @@
 name: citation-reviewer
 description: Verify every reference in a paper and every sentence that cites one. Resolves DOIs, arXiv and PubMed identifiers against Crossref, DataCite, arXiv and Europe PMC, flags fabricated or mistyped entries, retractions, errata and preprints that were later published, and then checks whether the cited work actually says what the sentence claims. Use when reviewing a manuscript, checking a bibliography, auditing an AI-compiled reference list, or before submission.
 argument-hint: "[refs.bib | manuscript.docx | manuscript.pdf | survey.md] [--claims]"
+license: MIT
 ---
 
 # citation-reviewer: every reference is real, and every sentence is supported

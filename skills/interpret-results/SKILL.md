@@ -1,7 +1,7 @@
 ---
 name: interpret-results
 description: "Turn a results table into claims of the right size: what the numbers support, what they do not, and what the paper is allowed to say. Use after the runs are aggregated and before a single sentence of the results section is written, or when someone asks whether a difference is real."
-license: unset
+license: MIT
 metadata:
   origin: original
   written-by: this repository

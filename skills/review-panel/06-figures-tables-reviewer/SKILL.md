@@ -2,6 +2,7 @@
 name: figures-tables-reviewer
 description: Review every figure and table in a paper for whether it supports the sentence that cites it. Checks captions against what is actually plotted, axes, units, scales and truncation, what error bars and shading mean, whether points or conditions are hidden or double-plotted, whether bar charts conceal the distribution, table arithmetic and consistency, and print legibility. Use when reviewing a manuscript, when a figure is about to be published, or when a caption and a plot disagree.
 argument-hint: "[manuscript or pack] [--figures 1,2,3]"
+license: MIT
 ---
 
 # figures-tables-reviewer: does the display support the sentence

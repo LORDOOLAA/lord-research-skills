@@ -2,6 +2,7 @@
 name: novelty-reviewer
 description: Review whether a paper's contribution is actually new against the closest prior work, and whether it is stated precisely enough to be judged. Runs a falsification search in the neighbouring communities where the same result may already exist under another name, reads the candidates, and gives a verdict per contribution with the references that must be added. Use when reviewing a paper, before allowing the words first or novel to stand, when a reviewer questions novelty, or when a paper is positioned against the wrong literature.
 argument-hint: "[manuscript or pack] [--claims C1,C2] [--mode audit|scout]"
+license: MIT
 ---
 
 # novelty-reviewer: try to prove the contribution is not new

@@ -2,6 +2,7 @@
 name: writing-reviewer
 description: Review the prose of a paper as a referee reads it. Checks whether each paragraph carries one idea, whether the strength of every claim matches the evidence behind it, whether terminology and notation are stable, and flags the specific tells of machine-written prose (tricolon padding, not-just-X-but-Y, empty intensifiers, roadmap sentences, hedge stacks, vague attribution) with a concrete rewrite for each. Use when reviewing a manuscript, when a draft reads as generated, or when claims feel stronger than the results.
 argument-hint: "[manuscript or pack] [--section path] [--tells-only]"
+license: MIT
 ---
 
 # writing-reviewer: is the sentence doing work

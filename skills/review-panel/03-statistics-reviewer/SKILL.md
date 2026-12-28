@@ -2,6 +2,7 @@
 name: statistics-reviewer
 description: Review the statistics of a paper as a methodological referee. Checks test choice against the design, assumptions and how they were verified, unit of analysis and independence, multiple comparisons and the garden of forking paths, effect sizes and confidence intervals, what error bars actually show, model diagnostics and validation, causal language against identification, missing data, and whether the reported numbers support the claim made. Use when a manuscript reports hypothesis tests, models, benchmarks with variance, or any quantitative claim. Reports findings with location and evidence.
 argument-hint: "[manuscript or pack] [--analysis-dir path] [--claims abstract|results]"
+license: MIT
 ---
 
 # statistics-reviewer: does the analysis support the sentence

@@ -2,6 +2,7 @@
 name: panel
 description: Run a referee panel over a finished manuscript. Packs an isolated, version-pinned copy, dispatches the seven reviewers (section, statistics, novelty, reproducibility, figures and tables, citations, writing) in parallel, verifies every claimed error before it counts, and hands the verified set to the decision step. Use when the user asks for a full review, a pre-submission check, a mock referee report, a "what would a reviewer say" pass, a re-review after revision, or a diagnosis after rejection. This skill owns process; the reviewers own the findings.
 argument-hint: "[manuscript directory or single file] [target venue] [--roles r1,r2,...] [--quick]"
+license: MIT
 ---
 
 # panel: run the reviewers, then prove their findings

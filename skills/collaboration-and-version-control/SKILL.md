@@ -1,7 +1,7 @@
 ---
 name: collaboration-and-version-control
 description: "Set up and audit a research repository so a collaborator, a reviewer or your future self can pick it up: what is tracked, what is ignored, what is secret, who commits, and how the data is versioned. Use when starting a project, before inviting a collaborator, and before any artifact or code release."
-license: unset
+license: MIT
 metadata:
   origin: original
   written-by: this repository

@@ -2,6 +2,7 @@
 name: section-reviewer
 description: Review a manuscript section by section, with a concrete checklist of how each section fails. Walks abstract, introduction, related work, method, experimental setup, results, discussion, limitations and conclusion, then the seams between them (abstract number against results cell, contribution against delivery, conclusion against abstract). Use when a paper needs a full read that leaves nothing out, when a reviewer report needs section-level comments, or before submission to find what a referee will find first. Reports findings with location and evidence; it does not rewrite.
 argument-hint: "[manuscript or pack directory] [--section abstract|intro|...]"
+license: MIT
 ---
 
 # section-reviewer: what each section must do, and how it fails

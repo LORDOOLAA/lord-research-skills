@@ -2,6 +2,7 @@
 name: decision
 description: Weigh a panel's verified findings and write the verdict the way a referee would. Applies the gate questions in order (is the central claim supported, is the contribution new, can it be checked, is it honest), assigns accept, minor revision, major revision or reject, separates major from minor points, states what would change the decision, and preserves disagreement between reviewers. Use after the seven reviewers have reported and their findings are verified, or when a set of review comments has to become one recommendation.
 argument-hint: "[reports directory] [--verified verified_issues.md] [--criteria criteria.txt]"
+license: MIT
 ---
 
 # decision: from findings to a verdict

@@ -1,7 +1,7 @@
 ---
 name: metric-choice
 description: "Choose the primary metric before the first run: what it measures, how it is computed, when it saturates, how it can be gamed, and what a difference on it would actually mean. Use while designing an experiment, when a reviewer asks why this metric, or when two metrics disagree and someone has to decide which one the paper reports."
-license: unset
+license: MIT
 metadata:
   origin: original
   written-by: this repository

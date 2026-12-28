@@ -1,7 +1,7 @@
 ---
 name: capability-profile
 description: "Write down what the researcher actually has before anything is planned: compute (which GPUs, how much VRAM, how many, how many bookable hours, cloud budget), instruments and lab equipment by name, software and licences, datasets they can legally access, people and their hours, money, and time. Also runs the entry interview that shapes the project: the field, whether they arrive with a research question or only an area (which decides whether ideation runs at all), the time budget that sets the depth of the study, the purpose, the team, whether data exists or must be collected, the deliverable, and what done looks like. Use at the start of a project, before a design, a proposal or a grant, when an advisor asks whether something is feasible, or when a plan needs checking against reality. Builds the profile by asking, routes the project onto the right pipeline, checks any plan against it and names the specific item that does not exist, and cuts a study down to the smallest version that still answers the question with what is on hand."
-license: unset
+license: MIT
 metadata:
   origin: original
   written-by: this repository

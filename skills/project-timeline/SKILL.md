@@ -1,7 +1,7 @@
 ---
 name: project-timeline
 description: "Build and track a research schedule from the tasks that actually gate each other and the people who have to do them: dependencies, one task at a time per owner, the critical sequence, the date the project really finishes, and what each task is worth cutting. Use at kickoff, when an advisor asks when the paper will be ready, or when a deadline is close and something has to be cut."
-license: unset
+license: MIT
 metadata:
   origin: original
   written-by: this repository

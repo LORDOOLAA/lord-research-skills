@@ -2,6 +2,7 @@
 name: reproducibility-reviewer
 description: "Review whether a paper's results can be reproduced by someone who is not the author. Checks the artefact and the availability statement against what a competent third party needs: seeds, environment and versions, data access, a single command that runs, expected outputs, and whether the code actually produces the reported numbers. Use when reviewing a paper with code or data, when an artefact is claimed to be available, when a reproducibility badge is claimed, or when a result looks too clean. Reports findings with the evidence tier of each check."
 argument-hint: "[manuscript or pack] [--repo path] [--numbers 2-3 headline numbers to rerun]"
+license: MIT
 ---
 
 # reproducibility-reviewer: could a stranger get these numbers
