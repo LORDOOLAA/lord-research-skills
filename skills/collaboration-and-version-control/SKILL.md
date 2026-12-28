@@ -32,7 +32,7 @@ Research repos rot in predictable ways: a 2 GB checkpoint gets committed and the
 
 5. **Agree the rules before the second person arrives.** Who commits to main, whether work happens on branches, how a run is named, where results live. Put it in `CONTRIBUTING.md`. The script writes a starting version.
 
-6. **Re-audit before any release.** `15-artifacts` and `prepare-camera-ready` should not pass while the audit reports a secret or an unversioned dataset.
+6. **Re-audit before any release.** `prepare-artifacts` and `prepare-camera-ready` should not pass while the audit reports a secret or an unversioned dataset.
 
 ## What the audit checks
 
@@ -54,4 +54,4 @@ Research repos rot in predictable ways: a 2 GB checkpoint gets committed and the
 
 ## Handoff
 
-A clean audit is the precondition for `15-artifacts`, and the tag it recommends is the one the paper cites. `reproduce-baseline` and `verify-results` both assume the repo runs from a clean clone.
+A clean audit is the precondition for `prepare-artifacts`, and the tag it recommends is the one the paper cites. `reproduce` and `verify-results` both assume the repo runs from a clean clone.

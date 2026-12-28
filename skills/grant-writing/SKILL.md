@@ -59,4 +59,4 @@ A proposal is read by a panel that has twenty minutes and a rubric. Most proposa
 
 ## Handoff
 
-The aims feed `hypothesis-generation` (each aim is a hypothesis), the method feeds `experimental-design` and `power-analysis`, and the timeline feeds `project-timeline`. The funder's reporting requirements feed `advisor-updates`.
+The aims feed `hypothesis-generation` (each aim is a hypothesis), the method feeds `experimental-design` and `power-analysis`, and the timeline feeds `project-timeline`. The funder's reporting requirements feed `lab-weekly-report-skill`.

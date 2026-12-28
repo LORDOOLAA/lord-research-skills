@@ -59,4 +59,4 @@ The plain-language version is not the abstract with simpler words. It is a diffe
 
 ## Handoff
 
-The summary goes to the department page, the funding report, and the last sentence of the abstract. `advisor-updates` reuses its "what it does not mean" paragraph, which is the part most people get wrong when they talk about their own work.
+The summary goes to the department page, the funding report, and the last sentence of the abstract. `lab-weekly-report-skill` reuses its "what it does not mean" paragraph, which is the part most people get wrong when they talk about their own work.
