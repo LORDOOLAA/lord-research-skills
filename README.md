@@ -199,7 +199,7 @@ Nothing below this line is planned until the envelope is written down. The same 
 
 | Skill | What it does |
 |---|---|
-| `project-timeline` | Build and track a research schedule from the tasks that actually gate each other: dependencies, critical path, slack, and the date the ... |
+| `project-timeline` | Build and track a research schedule from the tasks that gate each other, and from the people who do them: one task at a time per owner, the ... |
 | `collaboration-and-version-control` | Set up and audit a research repository so a collaborator, a reviewer or your future self can pick it up: what is tracked, what is ignor... |
 | `lab-weekly-report-skill` | Search accessible agent chat history, verify a lab member's weekly and Gantt-chart progress, and create a natural, author-approved sing... |
 | `model-consultation` | Thinks a research decision through with other models when your own reasoning may be incomplete or one-sided |
