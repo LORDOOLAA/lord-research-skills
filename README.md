@@ -2,7 +2,7 @@
 
 A research project, start to finish, as agent skills in one repository: 128 skills covering the question, the literature, the design, the code, the analysis, the paper, the review, the poster and the artifact. 107 are the strongest existing open-source skills I could find, copied in unchanged and credited in `CREDITS.md`; the other 21 are written here and marked as ours, twelve standalone and the review panel's nine seats.
 
-What makes it different from a list of prompts: every stage has a doer and a checker, the pipeline ends in an eight-seat review panel that writes a referee's verdict, and the order, handoffs and gates are written down rather than assumed.
+What makes it different from a list of prompts: every stage has a doer and a checker, the pipeline ends in a nine-seat review panel that writes a referee's verdict, and the order, handoffs and gates are written down rather than assumed.
 
 ## Start a project today
 
@@ -240,7 +240,7 @@ The checkers are not a separate stage. Each one sits beside the stage it audits 
 
 ## How the review panel fits
 
-`review-panel/` is eight seats and a decision. Each seat reads the whole paper with its own checklist and reports findings as `severity / location / what / fix`. The decision seat weighs them and writes a verdict with majors separated from minors, and names the seat that decided it. Its `validation/` folder records a run against two papers with documented problems. That validation was not blind, the operator knew the answers in advance, so read it as evidence about the checklists, not as a new critique of either paper.
+`review-panel/` is eight reviewers and a decision seat. Each seat reads the whole paper with its own checklist and reports findings as `severity / location / what / fix`. The decision seat weighs them and writes a verdict with majors separated from minors, and names the seat that decided it. Its `validation/` folder records a run against two papers with documented problems. That validation was not blind, the operator knew the answers in advance, so read it as evidence about the checklists, not as a new critique of either paper.
 
 ## Links that do not resolve
 
@@ -256,7 +256,7 @@ Everything else resolves to a real file.
 
 ## Licences
 
-Every vendored skill keeps its upstream licence as `LICENSE-UPSTREAM`; `CREDITS.md` names repository, path, commit, licence and checked date for each one; `upstream.lock` is the pin list the sync job reads. The twenty-one skills written here say so in their `SKILL.md` or `ORIGIN.md`, and their licence is unset until the repository's own licence is chosen.
+Every vendored skill keeps its upstream licence as `LICENSE-UPSTREAM`; `CREDITS.md` names repository, path, commit, licence and checked date for each one; `upstream.lock` is the pin list the sync job reads. The twenty-one skills written here say so in their `SKILL.md` or `ORIGIN.md`, and they are MIT under this repository's `LICENSE`, with the vendored skills keeping their own.
 
 Nothing vendored was modified. If you change one, say so in `CREDITS.md`: Apache-2.0 requires it, and a silent edit is how a repo stops matching its pin.
 

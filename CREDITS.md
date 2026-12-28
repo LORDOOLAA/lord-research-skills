@@ -139,7 +139,7 @@ Pinned 2026-12-28. Machine-readable version: `upstream.lock`.
 
 ## Written here
 
-These are original to this repository. Each says so at the top of its `SKILL.md`; no upstream commit applies to any of them, and their licence is unset until the repository's own licence is chosen.
+These are original to this repository. Each says so at the top of its `SKILL.md`; no upstream commit applies to any of them, and they are MIT under this repository's `LICENSE`.
 
 | Skill | What it is |
 |---|---|
@@ -169,7 +169,7 @@ These are original to this repository. Each says so at the top of its `SKILL.md`
 
 - **MIT** (71 skills): keep the copyright notice and permission text; each folder carries it as `LICENSE-UPSTREAM`.
 - **Apache-2.0** (36 skills): the same, plus a statement of any change. Nothing was changed: apart from the added `ORIGIN.md` and `LICENSE-UPSTREAM`, every vendored file is byte-for-byte as upstream, so the change statement is "none".
-- **Written here** (21 skills): licence unset pending the repository's own licence decision.
+- **Written here** (21 skills): MIT, under this repository's `LICENSE`.
 
 ## Excluded on licence grounds
 
