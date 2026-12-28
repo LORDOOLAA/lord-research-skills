@@ -3,6 +3,8 @@
 
 Usage:
   profile.py --init [--dir DIR]
+  profile.py --interview [--dir DIR]
+  profile.py --route [--dir DIR]
   profile.py --check [--dir DIR]
   profile.py --plan PLAN [--dir DIR]
   profile.py --minimal [--dir DIR]
@@ -17,6 +19,18 @@ TEMPLATE = """\
 # "unknown" is a value: the checker treats it as a blocker, never as zero.
 project: ""
 updated: ""
+
+frame:                      # the entry interview. Answer it before anything is planned.
+  field: ""                 # the niche in your words: mechanistic interpretability, health economics
+  starting_point: ""        # question | area  (a question skips ideation; an area does not)
+  question: ""              # one sentence, with a failure condition. Blank is fine only if starting_point is area
+  purpose: ""               # course | competition | journal | thesis | preprint | internal
+  team: ""                  # solo | team
+  team_roles: ""            # if team: who does what. Hours go under people:
+  data_status: ""           # exists | collect | both
+  deliverable: ""           # paper | paper+code | paper+code+data | talk | thesis | report
+  done: ""                  # what done looks like to you, in one sentence
+  continuing: ""            # no, or what it continues: draft, dataset, code, rejected submission
 
 compute:
   devices:
@@ -73,6 +87,11 @@ time:
 PLAN_TEMPLATE = """\
 # What the study needs. Anything not listed is not required.
 name: ""
+scope:                      # what the plan asks the study to contain. Capped by the time tier.
+  experiments: 0
+  baselines: 0
+  ablations: 0
+  seeds: 0
 requires:
   gpu_hours: 0
   vram_gb: 0
@@ -107,16 +126,146 @@ def num(v, default=0):
     except (TypeError, ValueError):
         return default
 
+def pl(n, word):
+    n = int(n)
+    return "%d %s%s" % (n, word, "" if n == 1 else "s")
+
+def fmt(x):
+    x = float(x)
+    return str(int(x)) if x == int(x) else ("%.1f" % x)
+
 def date(s):
     try:
         return datetime.date.fromisoformat(str(s))
     except Exception:
         return None
 
+FRAME_CHOICES = {
+    "starting_point": ["question", "area"],
+    "purpose": ["course", "competition", "journal", "thesis", "preprint", "internal"],
+    "team": ["solo", "team"],
+    "data_status": ["exists", "collect", "both"],
+    "deliverable": ["paper", "paper+code", "paper+code+data", "talk", "thesis", "report"],
+}
+
+# weeks left, tier, label, experiments, baselines, ablations, seeds
+DEPTH = [
+    (6, "sprint", "six weeks or fewer", 1, 1, 1, 3),
+    (13, "paper", "seven to thirteen weeks", 3, 2, 2, 3),
+    (26, "full", "fourteen to twenty-six weeks", 6, 4, 4, 5),
+    (None, "extended", "more than twenty-six weeks", 12, 8, 8, 5),
+]
+
+INTERVIEW = [
+    ("field", "Which field, and which niche inside it? Their words, not the journal's."),
+    ("starting_point", "Do you already have a research question, or only an area? question | area."),
+    ("question", "If question: say it in one sentence, and say what result would prove you wrong."),
+    ("purpose", "What is this for? course | competition | journal | thesis | preprint | internal."),
+    ("team", "Solo or team? solo | team."),
+    ("team_roles", "If team: who does what, and who owns which part. Hours go under people:."),
+    ("data_status", "Does the data already exist, or does it have to be collected? exists | collect | both."),
+    ("deliverable", "What ships? paper | paper+code | paper+code+data | talk | thesis | report."),
+    ("done", "What does done look like to you? One sentence."),
+    ("continuing", "Are you continuing something already started? no, or what exists: draft, dataset, code, reviews."),
+    ("time", "What is the deadline, and what does it mean: a course end, a submission date, a defence?"),
+]
+
+def depth_for(weeks):
+    for cap, tier, label, ex, bl, ab, sd in DEPTH:
+        if cap is None or weeks <= cap:
+            return {"tier": tier, "label": label, "weeks": weeks,
+                    "experiments": ex, "baselines": bl, "ablations": ab, "seeds": sd}
+
+def check_frame(p):
+    problems = []
+    f = p.get("frame") or {}
+    if not isinstance(f, dict) or not f:
+        problems.append("frame: missing. Run --interview first: field, question or area, purpose, team, data, deliverable, done.")
+        return problems
+    if is_blank(f.get("field")):
+        problems.append("frame/field: no field. It decides which of the other questions matter.")
+    for key, allowed in FRAME_CHOICES.items():
+        v = f.get(key)
+        if is_blank(v):
+            problems.append("frame/%s: not answered. One of: %s." % (key, ", ".join(allowed)))
+        elif str(v).strip().lower() not in allowed:
+            problems.append("frame/%s: %r is not one of: %s." % (key, v, ", ".join(allowed)))
+    sp = str(f.get("starting_point") or "").strip().lower()
+    if sp == "question" and is_blank(f.get("question")):
+        problems.append("frame/question: starting_point is question but no question is written down. The pipeline would skip ideation and reach the novelty check with nothing to check.")
+    if sp == "area" and not is_blank(f.get("question")):
+        problems.append("frame/question: starting_point is area but a question is written down. If it is a real question, set starting_point to question so ideation is skipped.")
+    if str(f.get("team") or "").strip().lower() == "team" and is_blank(f.get("team_roles")):
+        problems.append("frame/team_roles: team is set and nobody's role is written down.")
+    if is_blank(f.get("done")):
+        problems.append("frame/done: no definition of done. One sentence in their words, or the project has no edge.")
+    if is_blank(f.get("continuing")):
+        problems.append("frame/continuing: not answered. 'no' is an answer; blank is not.")
+    return problems
+
+def route(p):
+    f = p.get("frame") or {}
+    t = p.get("time") or {}
+    wl = weeks_left(t)
+    d = depth_for(wl)
+    sp = str(f.get("starting_point") or "").strip().lower()
+    purpose = str(f.get("purpose") or "").strip().lower()
+    data = str(f.get("data_status") or "").strip().lower()
+    deliv = str(f.get("deliverable") or "").strip().lower()
+    out = []
+    out.append("Entry: skills/capability-profile (this file). Field: %s." % (f.get("field") or "not answered"))
+    out.append("")
+    out.append("Branch: starting_point is %s" % (sp or "not answered"))
+    if sp == "question":
+        out.append("  Ideation is skipped. The question exists, so the next stage is the prior-art check.")
+        out.append("  1. skills/check-originality and skills/novelty-duplication-advisory")
+        out.append("  2. skills/literature-review, and skills/systematic-review if purpose is thesis or journal")
+        out.append("  3. skills/research-gap-finder, to confirm the gap is still open")
+    elif sp == "area":
+        out.append("  Ideation runs first. There is no question to check yet.")
+        out.append("  1. skills/interview-me, to turn the area into a structured spec")
+        out.append("  2. skills/scientific-brainstorming, for candidate directions")
+        out.append("  3. skills/hypothesis-generation, for the falsifiable claim")
+        out.append("  4. skills/idea-posterior, then the prior-art check in the question branch")
+    else:
+        out.append("  Not answered. Run --interview: this one decides whether ideation runs at all.")
+    out.append("")
+    out.append("Depth: %.1f weeks left, tier %s (%s)" % (wl, d["tier"], d["label"]))
+    out.append("  up to %s, %s, %s, %s" % (pl(d["experiments"], "experiment"), pl(d["baselines"], "baseline"),
+                                            pl(d["ablations"], "ablation"), pl(d["seeds"], "seed")))
+    if d["tier"] == "sprint":
+        out.append("  one claim, one dataset, one comparison. The rest is named as future work, not attempted.")
+    elif d["tier"] == "paper":
+        out.append("  a claim with its baseline suite trimmed to what the argument needs.")
+    elif d["tier"] == "full":
+        out.append("  a claim, an ablation per component, a sensitivity analysis, a second dataset if it is usable.")
+    else:
+        out.append("  thesis shape: the above, a secondary question, cross-dataset generalisation.")
+    out.append("")
+    out.append("Then, in order:")
+    n = 1
+    if data in ("collect", "both"):
+        out.append("  %d. skills/ethics-review, then skills/dataset-curation: the data has to be collected." % n); n += 1
+    out.append("  %d. skills/metric-choice, then skills/experimental-design, then skills/preregister" % n); n += 1
+    out.append("  %d. skills/data-leakage-audit, while it can still change the design" % n); n += 1
+    out.append("  %d. skills/project-timeline, built from the tier above" % n); n += 1
+    out.append("  %d. run, log, analyse: skills/experiment-tracking, skills/statistical-analysis, skills/interpret-results" % n); n += 1
+    if "code" in deliv:
+        out.append("  %d. skills/prepare-artifacts: the deliverable includes released code." % n); n += 1
+    out.append("  %d. skills/scientific-writing, then the checkers, then skills/review-panel/01-panel" % n); n += 1
+    if purpose == "competition":
+        out.append("  %d. skills/parse-cfp: the competition rules and deadline are the constraint." % n); n += 1
+    elif purpose in ("journal", "thesis", "preprint"):
+        out.append("  %d. skills/select-venue and skills/parse-cfp" % n); n += 1
+    if deliv in ("talk", "thesis"):
+        out.append("  %d. skills/talk-builder for the talk, skills/rehearse-qa for the defence" % n); n += 1
+    return out, d
+
 def check_profile(p):
     problems, warnings = [], []
     if is_blank(p.get("project")):
         problems.append("project: no name. One line, so the profile is findable.")
+    problems += check_frame(p)
     c = p.get("compute") or {}
     devices = c.get("devices") or []
     cloud = c.get("cloud") or {}
@@ -216,14 +365,21 @@ def check_plan(p, plan):
         n, hours = want.get("name"), num(want.get("hours"))
         if n not in pp: problems.append("person %r is not in the profile." % n); continue
         avail = num(pp[n].get("hours_per_week")) * num(pp[n].get("weeks"))
-        if hours > avail: problems.append("%s needs %s hours; %s are available." % (n, hours, avail))
+        if hours > avail: problems.append("%s needs %s hours; %s are available." % (n, fmt(hours), fmt(avail)))
     mo = p.get("money") or {}
     remaining = num(mo.get("total_usd")) - num(mo.get("committed_usd"))
     if num(req.get("cost_usd")) > remaining:
-        problems.append("needs $%s; $%s remains of the budget." % (req.get("cost_usd"), remaining))
+        problems.append("needs $%s; $%s remains of the budget." % (fmt(num(req.get("cost_usd"))), fmt(remaining)))
     wl = weeks_left(t)
     if num(req.get("weeks")) > wl:
-        problems.append("needs %s weeks; %s remain before the deadline." % (req.get("weeks"), ("%.1f" % wl).rstrip("0").rstrip(".")))
+        problems.append("needs %s weeks; %s remain before the deadline." % (req.get("weeks"), fmt(wl)))
+    d = depth_for(wl)
+    scope = plan.get("scope") or {}
+    for k in ("experiments", "baselines", "ablations", "seeds"):
+        want = num(scope.get(k))
+        if want > d[k]:
+            problems.append("scope/%s: the plan asks for %s; a %s project allows %d (tier: %s, %s weeks left)." % (
+                k, fmt(want), d["tier"], d[k], d["tier"], fmt(wl)))
     return problems
 
 def minimal(p):
@@ -234,21 +390,26 @@ def minimal(p):
     vram = max([num(d.get("vram_gb")) for d in devices] or [0])
     people = sum(num(m.get("hours_per_week")) * num(m.get("weeks")) for m in (p.get("people") or []))
     usable = [d.get("name") for d in (p.get("data") or []) if d.get("access") in ("owned", "licensed", "public")]
+    d = depth_for(wl)
     print("The envelope, as written down")
     print("  GPU-hours before the deadline : %.0f" % cap)
     print("  largest single device VRAM    : %s GB" % (vram or "none"))
     print("  person-hours                  : %.0f" % people)
     print("  money remaining               : $%.0f" % (num(mo.get("total_usd")) - num(mo.get("committed_usd"))))
-    print("  weeks left                    : %s" % (("%.1f" % wl).rstrip("0").rstrip(".") or "0"))
+    print("  weeks left                    : %s" % fmt(wl))
     print("  datasets with legal access    : %s" % (", ".join(usable) or "none"))
+    print("  tier from the time budget     : %s (%s)" % (d["tier"], d["label"]))
     print()
-    print("The smallest study that still answers the question")
+    print("The smallest study that still answers the question, in that tier")
     print("  1. One dataset from the legally usable list. Not two.")
-    print("  2. One baseline you can reproduce, and one comparison.")
-    print("  3. Three seeds if the metric is noisy; one if it is deterministic, and say why.")
+    print("  2. One baseline you can reproduce, and one comparison. Up to %d baselines fit, %d do not." % (d["baselines"], d["baselines"] + 1))
+    print("  3. %d seeds if the metric is noisy; one if it is deterministic, and say why." % d["seeds"])
     print("  4. The smallest model that fits the VRAM above, not the one in the related work.")
-    print("  5. One ablation, the one the claim depends on. The rest go in the limitations.")
+    print("  5. %d ablation%s, the one%s the claim depends on. The rest go in the limitations." % (
+        d["ablations"], "" if d["ablations"] == 1 else "s", "" if d["ablations"] == 1 else "s"))
     print("  6. Budget half the GPU-hours the estimate says. The other half is debugging.")
+    if d["tier"] == "sprint":
+        print("  7. A sprint has no room for a second question. Write it down for the next project.")
     print()
     print("If that does not fit, shrink the claim, not the honesty: a narrower question answered")
     print("inside the envelope is a paper; a wide one that cannot run is a proposal.")
@@ -256,6 +417,8 @@ def minimal(p):
 def main():
     ap = argparse.ArgumentParser(description="Capability and constraint profile")
     ap.add_argument("--init", action="store_true")
+    ap.add_argument("--interview", action="store_true")
+    ap.add_argument("--route", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--plan")
     ap.add_argument("--minimal", action="store_true")
@@ -271,6 +434,15 @@ def main():
         print("wrote", cap)
         print("Fill it in by asking. Run --check when the blanks are gone.")
         return 0
+    if a.interview:
+        print("The entry interview. Ask in order, one at a time, and write the answers under frame:")
+        print("in capabilities.yaml. Do not guess: an unanswered question is a question, not a default.")
+        for i, (k, q) in enumerate(INTERVIEW, 1):
+            print("  %2d. %-15s %s" % (i, k + ":", q))
+        print()
+        print("Two answers change the pipeline itself: starting_point (a question skips ideation) and the")
+        print("deadline (the weeks left set the depth tier). Run --route once they are written down.")
+        return 0
     if a.template_plan:
         out = os.path.join(a.dir, "plan.yaml")
         if os.path.exists(out): sys.exit("plan.yaml already exists")
@@ -278,6 +450,13 @@ def main():
     p = load(cap)
     if p is None:
         sys.exit("no capabilities.yaml in %s: run with --init" % a.dir)
+    if a.route:
+        lines, d = route(p)
+        if a.json:
+            print(json.dumps({"route": lines, "tier": d}, indent=1))
+        else:
+            for ln in lines: print(ln)
+        return 0
     if a.check or (not a.plan and not a.minimal):
         problems, warnings = check_profile(p)
         if a.json:

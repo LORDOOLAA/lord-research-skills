@@ -12,9 +12,9 @@ cd my-paper
 python3 ../research-skills/skills/hypothesis-generation/scripts/*.py --help   # or open SKILL.md and follow it
 ```
 
-0. Open `skills/capability-profile/SKILL.md`. Write down what you actually have, then run `profile.py --check`. Nothing below fits until that is done.
-1. Open `skills/hypothesis-generation/SKILL.md`. Turn the hunch into a falsifiable claim.
-2. Open `skills/literature-review/SKILL.md` and `skills/systematic-review/SKILL.md`. Find what already exists.
+0. Open `skills/capability-profile/SKILL.md`. Run `profile.py --interview` first: the field, whether you already have a question or only an area, the deadline, what the work is for, solo or team, whether the data exists or must be collected, what ships, what done looks like, and whether you are continuing something. Write down what you actually have, then run `profile.py --check` and `profile.py --route`. The route prints which of the two journeys below you are on and how deep the study can go. Nothing below fits until that is done.
+1. **Only if you arrived with an area and no question.** `skills/interview-me`, then `skills/scientific-brainstorming`, then `skills/hypothesis-generation` to turn the hunch into a falsifiable claim. If you already have a question, skip this step: `--route` says so, and you go straight to 2.
+2. Novelty and prior art. `skills/check-originality` and `skills/novelty-duplication-advisory` for overlap with existing work, `skills/literature-review` for what already exists, and `skills/systematic-review` when the review itself has to be defensible, plus `skills/research-gap-finder` to confirm the gap is still open.
 3. Open `skills/metric-choice/SKILL.md`, then `skills/experimental-design/SKILL.md`. Fix the metric and the design before any code.
 4. Open `skills/pytorch-lightning/SKILL.md`, `skills/launch/SKILL.md`, `skills/experiment-tracking/SKILL.md`. Run it, log it, keep it reproducible.
 5. Open `skills/statistical-analysis/SKILL.md` and `skills/interpret-results/SKILL.md`. Decide what the numbers actually support.
@@ -47,9 +47,9 @@ The order below is the order a project runs in. Skills are folders; the folder n
 
 | Skill | What it does |
 |---|---|
-| `capability-profile` | Writes down what the researcher actually has: compute, instruments, software and licences, datasets they can legally use, people and their hours, money and time. Then checks any plan against it and names the item that does not exist, and cuts the study to the smallest version that still answers the question |
+| `capability-profile` | Runs the entry interview (field, question or area, deadline, purpose, team, data, deliverable, definition of done) and writes down what the researcher actually has: compute, instruments, software and licences, datasets they can legally use, people and their hours, money and time. `--route` sends a project with a question straight to the prior-art check and a project with only an area through ideation, and turns the weeks to the deadline into a depth tier. Then checks any plan against the envelope, names the item that does not exist, and cuts the study to the smallest version that still answers the question |
 
-Nothing below this line is planned until the envelope is written down. Every skill that plans something records the profile entries it assumed, so a wrong envelope is a one-line fix rather than a rewrite.
+Nothing below this line is planned until the envelope is written down. The same file records the entry interview, and two of its answers steer the pipeline. A written question skips ideation and goes straight to the prior-art check; an area runs ideation first. The weeks left set the depth tier (sprint, paper, full paper, extended), which caps how many experiments, baselines and ablations a plan may contain, so a month-long project is planned as a month rather than as a six-month plan cut short. Every skill that plans something records the profile entries it assumed, so a wrong envelope is a one-line fix rather than a rewrite.
 
 ### Finding the question
 
@@ -223,6 +223,8 @@ Nothing below this line is planned until the envelope is written down. Every ski
 ## Gates
 
 - **An envelope before anything.** No design, proposal or grant until `capability-profile` is filled in and passes its check. Every later plan names the profile entries it assumes.
+- **A route before a plan.** `profile.py --route` settles whether ideation runs. A written question skips it and goes to the prior-art check; an area does not, and pretending otherwise means checking novelty on a question nobody has stated.
+- **The deadline sets the depth.** The weeks left pick a tier, and the tier caps experiments, baselines and ablations in `plan.yaml`. A sprint is not a full paper with the sections removed.
 - **A falsifiable claim before a design.** No experiment for a claim that has no failure condition.
 - **A metric before code.** Primary metric, direction and headroom fixed in `metric-choice` and `experimental-design`.
 - **A leakage audit before the first real run.** `data-leakage-audit` runs while it can still change the design.
