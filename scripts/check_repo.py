@@ -70,9 +70,70 @@ def check_index(dirs):
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
+# A bracketed target is only a link if it looks like a path. Markdown syntax is used for
+# other things in these skills: a citation marker ([O:2], [F]), a SMARTS pattern
+# ([CX3](=O), [#6]), a template placeholder ([url], [verified-url], [首图URL]). Flagging
+# those as broken links buries the real ones.
+PATH_EXTENSIONS = {
+    "md", "markdown", "py", "json", "yaml", "yml", "toml", "txt", "csv", "tsv", "tex",
+    "bib", "png", "jpg", "jpeg", "svg", "pdf", "sh", "bash", "ipynb", "csl", "r", "do",
+    "m", "js", "ts", "html", "css", "gz", "zip", "lock", "cfg", "ini", "rmd", "qmd",
+    "docx", "xlsx", "stan", "jl", "sql", "bpmn", "stl", "step", "dxf", "jsonl", "npy",
+}
+SCHEMES = ("http://", "https://", "mailto:", "tel:", "javascript:", "data:", "ftp://")
+
+
+def looks_like_path(target):
+    """True when a markdown bracket target is meant to be a file path in this repo."""
+    if target.startswith(SCHEMES) or target.startswith("#"):
+        return False
+    if any(c in target for c in "{<>*|"):
+        return False          # placeholder, not a path
+    clean = target.split("#", 1)[0]
+    if not clean:
+        return False          # pure anchor
+    if "/" in clean:
+        return True
+    ext = clean.rsplit(".", 1)[-1].lower() if "." in clean else ""
+    return ext in PATH_EXTENSIONS
+
+
+SELF_TEST = [
+    # (target, should_be_flagged)
+    ("../../rules/simulation-conventions.md", True),
+    ("../audit-reproducibility/SKILL.md", True),
+    ("reference-note.md", True),
+    ("./missing.py", True),
+    ("docs/nope.md#anchor", True),
+    ("../../../commands/review.md", True),
+    ("url", False),
+    ("verified-url", False),
+    ("verified-figure-url", False),
+    ("首图URL", False),
+    ("=O", False),
+    ("[O:2]", False),
+    ("[#6]", False),
+    ("javascript:globalThis.sourceLinkRan=true", False),
+    ("https://example.com/x", False),
+    ("#anchor", False),
+    ("/tmp/<fig>.png", False),
+    ("37.700,-122.401", False),
+]
+
+
+def self_test():
+    bad = 0
+    for target, want in SELF_TEST:
+        got = looks_like_path(target)
+        if got != want:
+            bad += 1
+            print(f"self-test FAIL: {target!r} flagged={got} expected={want}")
+    print(f"self-test: {len(SELF_TEST) - bad}/{len(SELF_TEST)} cases correct")
+    return bad
+
 
 def check_links():
-    skip_prefixes = ("http://", "https://", "mailto:", "#", "tel:")
+    skip_prefixes = SCHEMES + ("#",)
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d != ".git"]
         for fn in filenames:
@@ -84,11 +145,9 @@ def check_links():
             except OSError:
                 continue
             for target in LINK.findall(text):
-                if target.startswith(skip_prefixes) or "{" in target:
+                if not looks_like_path(target):
                     continue
                 clean = target.split("#", 1)[0]
-                if not clean:
-                    continue
                 resolved = os.path.normpath(os.path.join(dirpath, clean))
                 if not os.path.exists(resolved):
                     rel = os.path.relpath(fp, ROOT)
@@ -107,6 +166,9 @@ def check_provenance(dirs):
         if not os.path.exists(os.path.join(full, "LICENSE-UPSTREAM")):
             errors.append(f"{d}: has ORIGIN.md but no LICENSE-UPSTREAM")
 
+
+if "--self-test" in sys.argv:
+    sys.exit(1 if self_test() else 0)
 
 dirs = skill_dirs()
 check_skill_md(dirs)
