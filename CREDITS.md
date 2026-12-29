@@ -4,12 +4,37 @@ Everything in `skills/` is either third-party open-source work copied in unchang
 
 Pinned 2026-12-28.
 
-**107 vendored skills from 34 repositories (70 MIT, 37 Apache-2.0), plus 21 skills written here.** The review panel additionally runs 3 vendored engines from `OIerYangJZ/Science-Skill`, listed with the shared material at the end of the table.
+**111 vendored skills from 34 repositories (74 MIT, 37 Apache-2.0), plus 21 skills written here.** The review panel additionally runs 3 vendored engines from `OIerYangJZ/Science-Skill`, listed with the shared material at the end of the table.
+
+## Written here: rules and templates
+
+`rules/` holds six documents the vendored skills cite: `simulation-conventions.md`,
+`r-code-conventions.md`, `stata-code-conventions.md`, `confidential-data.md`,
+`replication-protocol.md` and `post-flight-verification.md`. They are **written for this
+repository**, not copied. The skills that link to them were taken from
+`pedrohcgs/claude-code-my-workflow` at `fe707746`, where the same rules live in
+`.claude/rules/`; each document says so at the top and stands in for the upstream file the
+skill names. They are shorter than the originals and state only the rule the skill needs.
+
+`templates/` holds two files vendored verbatim from that same repository and commit:
+`decision-record.md` and `passport-template.yaml`, recorded in `templates/ORIGIN.md`.
+
+Those skills were written one directory deeper upstream, so `../../../templates/x` from
+`skills/<name>/SKILL.md` climbs above this repository's root. `scripts/check_repo.py`
+resolves a link that escapes the root against the root itself, rather than reporting it,
+because that is where the file the author meant lives here.
+
+`link-exceptions.txt` at the root lists links that will never resolve inside the repository,
+one per line with the reason. The checker reports those as known and keeps them out of the
+warning count.
 
 ## Vendored skills and shared material
 
 | Path | Repository | Path in that repo | Commit | Licence | Checked |
 |---|---|---|---|---|---|
+| `skills/audit-reproducibility` | `pedrohcgs/claude-code-my-workflow` | `.claude/skills/audit-reproducibility` | `fe7077463c06` | MIT | 2026-12-29 |
+| `skills/review-paper` | `pedrohcgs/claude-code-my-workflow` | `.claude/skills/review-paper` | `fe7077463c06` | MIT | 2026-12-29 |
+| `skills/capture-environment` | `pedrohcgs/claude-code-my-workflow` | `.claude/skills/capture-environment` | `fe7077463c06` | MIT | 2026-12-29 |
 | `skills/hypothesis-generation` | `K-Dense-AI/scientific-agent-skills` | `skills/hypothesis-generation` | `e4e38c16181e` | MIT | 2026-12-28 |
 | `skills/scientific-brainstorming` | `K-Dense-AI/scientific-agent-skills` | `skills/scientific-brainstorming` | `e4e38c16181e` | MIT | 2026-12-28 |
 | `skills/literature-review` | `K-Dense-AI/scientific-agent-skills` | `skills/literature-review` | `e4e38c16181e` | MIT | 2026-12-28 |
@@ -106,6 +131,7 @@ Pinned 2026-12-28.
 | `skills/pptx` | `anthropics/skills` | `skills/pptx` | `719bc4d77075` | Apache-2.0 | 2026-12-28 |
 | `skills/xlsx` | `anthropics/skills` | `skills/xlsx` | `719bc4d77075` | Apache-2.0 | 2026-12-28 |
 | `skills/idea-posterior` | `fkguo/nullius` | `skills/idea-posterior` | `3188486f1eaf` | MIT | 2026-12-28 |
+| `skills/numerical-reliability-gate` | `fkguo/nullius` | `skills/numerical-reliability-gate` | `3188486f1eaf` | MIT | 2026-12-29 |
 | `skills/systematic-review` | `mronkko/claude-academic-research` | `skills/systematic-review` | `9f4c4c1b892b` | MIT | 2026-12-28 |
 | `skills/retrieving-pdfs` | `mronkko/claude-academic-research` | `skills/retrieving-pdfs` | `9f4c4c1b892b` | MIT | 2026-12-28 |
 | `skills/_glossary.md` | `mronkko/claude-academic-research` | `skills/_glossary.md` | `9f4c4c1b892b` | MIT | 2026-12-28 |
@@ -198,7 +224,7 @@ These are original to this repository. Each says so at the top of its `SKILL.md`
 - `zch6a/paper-proof` at `e9e89fc2db547fa7ed59d89348c845004f24faa7` (MIT, 1 path(s))
 - `chameleonn4/lab-weekly-report-skill` at `c90b2e6f294b4ef782f57759bd880c2db3ec8ba8` (MIT, 1 path(s))
 - `anthropics/skills` at `719bc4d770751e89b8937629f83a2f87bcdef070` (Apache-2.0, 4 path(s))
-- `fkguo/nullius` at `3188486f1eaf345dbe31827d08a50a9943e19b2b` (MIT, 1 path(s))
+- `fkguo/nullius` at `3188486f1eaf345dbe31827d08a50a9943e19b2b` (MIT, 2 path(s))
 - `mronkko/claude-academic-research` at `9f4c4c1b892b67205feb8cecb5b29f3a4aa12146` (MIT, 4 path(s))
 - `nealcaren/social-data-analysis` at `527018ce8d13fcb2eec5d1d53744137b391da35b` (MIT, 1 path(s))
 - `jkitchin/knowhow` at `4775feec8c945ab6337103ff1606e46c533de14c` (MIT, 1 path(s))

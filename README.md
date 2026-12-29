@@ -1,6 +1,6 @@
 # lord-research-skills
 
-A research project, start to finish, as 131 skills an AI agent runs: state the question, check it is still open, design the study, run it, analyse it, write the paper, review the paper, ship the paper and the artefact. One skill per job, in the order the jobs come up.
+A research project, start to finish, as 135 skills an AI agent runs: state the question, check it is still open, design the study, run it, analyse it, write the paper, review the paper, ship the paper and the artefact. One skill per job, in the order the jobs come up.
 
 It is for a researcher with a deadline and an agent that can run code, and for whoever has to believe the result afterwards. Each field repository linked from [lord-research](https://github.com/LORDOOLAA/lord-research) carries this lifecycle plus the skills of one field; this repository is the lifecycle itself, where it is developed.
 
@@ -18,7 +18,7 @@ The checklists were tested before that against two papers with a published recor
 
 ## What is in the repository
 
-131 skills. 107 are copied unchanged from 34 open-source repositories, MIT or Apache-2.0, each with an `ORIGIN.md` naming the upstream commit and a `LICENSE-UPSTREAM`; the table is `CREDITS.md`. The other 24 are written here: fifteen standalone skills and the review panel's nine seats, marked as ours in their `SKILL.md` or `ORIGIN.md`.
+135 skills. 111 are copied unchanged from 34 open-source repositories, MIT or Apache-2.0, each with an `ORIGIN.md` naming the upstream commit and a `LICENSE-UPSTREAM`; the table is `CREDITS.md`. The other 24 are written here: fifteen standalone skills and the review panel's nine seats, marked as ours in their `SKILL.md` or `ORIGIN.md`.
 
 `skills.json` has one entry per skill: its stage, what it does, what it needs, what it hands to the next stage, and what it cannot do, so work can be routed without opening 131 files.
 
@@ -158,6 +158,7 @@ Nothing below this line is planned until the envelope is written down. The same 
 | Skill | What it does |
 |---|---|
 | `statistical-analysis` | Guided statistical analysis for research data - test selection, assumption checking, effect sizes, power analysis, Bayesian alternative... |
+| `numerical-reliability-gate` | Certifies that a number entering a manuscript passed the numerical discipline it needs, and records the evidence in a reliability matrix |
 | `stata-replication` | End-to-end Stata replication pipeline — scaffolds numbered `.do` files in `scripts/stata/`, executes them via the `stata-mcp` MCP serve... |
 | `interpret-results` | Turn a results table into claims of the right size: what the numbers support, what they do not, and what the paper is allowed to say |
 | `debug` | Evidence-before-action diagnosis of failing ML experiments |
@@ -196,6 +197,8 @@ Nothing below this line is planned until the envelope is written down. The same 
 | `peer-review` | Prepares evidence-bounded, constructive peer-review drafts and structured manuscript assessments |
 | `simulate-reviewers` | Venue-calibrated peer-review simulation |
 | `review-panel` | Nine-skill review panel: per-seat checklists, finding format and the verdict rule |
+| `review-paper` | Writes the review a top-journal referee would write: one pass, an adversarial critic-and-fixer loop, or a simulated peer review for a named journal |
+| `audit-reproducibility` | Cross-checks every numeric claim in a manuscript against the outputs the analysis produced, and reports pass, fail or unverifiable per claim |
 
 ### Shipping
 
@@ -212,6 +215,7 @@ Nothing below this line is planned until the envelope is written down. The same 
 | `preflight-check` | Deterministic desk-reject preflight linter for LaTeX paper submissions |
 | `preflight` | Run every mechanical checker in this layer over one project and print a single verdict: what passed, what needs fixing, and what must b... |
 | `prepare-artifacts` | Prepares a reproducibility artifact (code/data) for submission and badging |
+| `capture-environment` | Snapshots the computational environment behind a result: detects the R, Stata and Python stack and emits the lockfiles a replication package needs |
 | `write-rebuttal` | Drafts peer-review rebuttals and author responses in the three real venue formats - (a) strict one-page LaTeX rebuttal PDFs (CVPR-style... |
 | `triage-reviews` | Turns raw peer reviews into a prioritized triage matrix before any rebuttal is written |
 | `scientific-slides` | Builds slide decks and presentations for research talks |

@@ -295,7 +295,16 @@ pedrohcgs/claude-code-my-workflow:
       files: 2
     - vendored: skills/stata-replication
       path: .claude/skills/stata-replication
-      files: 2
+      files: 2    - vendored: skills/audit-reproducibility
+      path: .claude/skills/audit-reproducibility
+      files: 3
+    - vendored: skills/review-paper
+      path: .claude/skills/review-paper
+      files: 3
+    - vendored: skills/capture-environment
+      path: .claude/skills/capture-environment
+      files: 3
+
 
 poemswe/co-researcher:
   commit: a26f273b7eea68d9a05d3b93635f11b6314608a4
@@ -417,6 +426,9 @@ fkguo/nullius:
     - vendored: skills/idea-posterior
       path: skills/idea-posterior
       files: 44
+    - vendored: skills/numerical-reliability-gate
+      path: skills/numerical-reliability-gate
+      files: 7
 
 mronkko/claude-academic-research:
   commit: 9f4c4c1b892b67205feb8cecb5b29f3a4aa12146

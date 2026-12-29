@@ -25,6 +25,7 @@ NOT_A_SKILL = {"_shared", "review-panel"}
 
 errors = []
 warnings = []
+known = []
 
 
 def skill_dirs():
@@ -118,6 +119,8 @@ SELF_TEST = [
     ("#anchor", False),
     ("/tmp/<fig>.png", False),
     ("37.700,-122.401", False),
+    # a link that escapes the root is resolved against the root, not rejected
+    ("../../../templates/decision-record.md", True),
 ]
 
 
@@ -132,8 +135,57 @@ def self_test():
     return bad
 
 
+EXCEPTIONS = os.path.join(ROOT, "link-exceptions.txt")
+
+
+def read_exceptions():
+    """Known dangling links, one per line: source :: target :: reason.
+
+    A link listed here is reported as known rather than as a warning, so the warning
+    count only carries things that can be fixed. The reason is free text and is shown
+    with the entry.
+    """
+    out = {}
+    if not os.path.exists(EXCEPTIONS):
+        return out
+    for line in open(EXCEPTIONS, encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split("::")]
+        if len(parts) < 2:
+            continue
+        out[(parts[0], parts[1])] = parts[2] if len(parts) > 2 else ""
+    return out
+
+
+def resolve_link(dirpath, clean):
+    """Where a relative link lands, allowing it to escape this repository's root.
+
+    These skills were written one directory deeper upstream: a skill lived at
+    .claude/skills/<name>/SKILL.md, so ../../../templates/x.md landed on the upstream
+    repository root. Vendored here at skills/<name>/SKILL.md the same link climbs one
+    level above our root. Rather than edit vendored text, a link that escapes the root
+    is resolved against the root: the leading ../ that go above it are dropped and the
+    remainder is joined to ROOT. That is where the file the author meant lives here.
+    """
+    depth = 0 if os.path.abspath(dirpath) == os.path.abspath(ROOT) else len(
+        os.path.relpath(dirpath, ROOT).split(os.sep))
+    parts = clean.split("/")
+    ups = 0
+    for part in parts:
+        if part == "..":
+            ups += 1
+        else:
+            break
+    if ups > depth:
+        return os.path.join(ROOT, "/".join(parts[ups:]))
+    return os.path.normpath(os.path.join(dirpath, clean))
+
+
 def check_links():
     skip_prefixes = SCHEMES + ("#",)
+    exceptions = read_exceptions()
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d != ".git"]
         for fn in filenames:
@@ -148,10 +200,13 @@ def check_links():
                 if not looks_like_path(target):
                     continue
                 clean = target.split("#", 1)[0]
-                resolved = os.path.normpath(os.path.join(dirpath, clean))
+                resolved = resolve_link(dirpath, clean)
                 if not os.path.exists(resolved):
                     rel = os.path.relpath(fp, ROOT)
-                    warnings.append(f"{rel}: link does not resolve -> {target}")
+                    if (rel, target) in exceptions:
+                        known.append(f"{rel}: link does not resolve -> {target} ({exceptions[(rel, target)]})")
+                    else:
+                        warnings.append(f"{rel}: link does not resolve -> {target}")
 
 
 def check_provenance(dirs):
@@ -177,9 +232,11 @@ check_provenance(dirs)
 check_links()
 
 print(f"skills found: {len(dirs)}")
+for k in known:
+    print(f"known: {k}")
 for w in warnings:
     print(f"warning: {w}")
 for e in errors:
     print(f"error: {e}")
-print(f"{len(errors)} errors, {len(warnings)} warnings")
+print(f"{len(errors)} errors, {len(warnings)} warnings, {len(known)} known")
 sys.exit(1 if errors else 0)
