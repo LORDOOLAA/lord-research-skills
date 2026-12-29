@@ -1,13 +1,13 @@
 {
- "repository": "lord-research-ml",
- "core_commit": "d67fd6b866dce621627515ed32f5d143d8ca2208",
- "field_upstream": {
-  "repository": "K-Dense-AI/scientific-agent-skills",
-  "commit": "e4e38c16181e688f379e7fbe287a9fae882b447d",
-  "licence": "MIT"
+ "repository": "lord-research-skills",
+ "core_commit": "5d2103f352596a5cafe91886802c20c6b7b75a2b",
+ "generated": "2026-12-29",
+ "counts": {
+  "total": 128,
+  "vendored": 107,
+  "written_here": 21,
+  "source_repositories": 34
  },
- "generated": "2026-12-28",
- "counts": {},
  "how_to_read": "One entry per skill. stage is where it sits in the pipeline; input is what it needs to start; hands is the artefact the next stage consumes; cannot is the boundary, stated so a router does not use it for the wrong job. Descriptions are the skill's own frontmatter; input, hands and cannot are written by hand because the frontmatter does not carry them.",
  "stages": [
   "envelope",

@@ -1,25 +1,52 @@
-# research-skills
+# lord-research-skills
 
-A research project, start to finish, as agent skills in one repository: 128 skills covering the question, the literature, the design, the code, the analysis, the paper, the review, the poster and the artifact. 107 are the strongest existing open-source skills I could find, copied in unchanged and credited in `CREDITS.md`; the other 21 are written here and marked as ours, twelve standalone and the review panel's nine seats.
+A research project, start to finish, as 128 skills an AI agent runs: state the question, check it is still open, design the study, run it, analyse it, write the paper, review the paper, ship the paper and the artefact. One skill per job, in the order the jobs come up.
 
-What makes it different from a list of prompts: every stage has a doer and a checker, the pipeline ends in a nine-seat review panel that writes a referee's verdict, and the order, handoffs and gates are written down rather than assumed.
+It is for a researcher with a deadline and an agent that can run code, and for whoever has to believe the result afterwards. Each field repository linked from [lord-research](https://github.com/LORDOOLAA/lord-research) carries this lifecycle plus the skills of one field; this repository is the lifecycle itself, where it is developed.
 
-## Start a project today
+Two things make it more than a folder of prompts. Every stage has a doer and a checker, and a number in the paper that cannot be traced to `results/`, `runs/` or a table is a bug. And the pipeline ends in a review panel of nine seats that reads the finished paper the way a referee does, finds what is wrong with it, and writes a verdict.
+
+## Evidence that it works
+
+Two real papers went through the panel in December 2026. It found defects in both, and both were corrected in the public repository.
+
+**Grokking and composite moduli** ([lord-grokking-composite](https://github.com/LORDOOLAA/grokking-composite), fixed in [b44c6cf](https://github.com/LORDOOLAA/grokking-composite/commit/b44c6cf33578de9b4c1fc56cb87c86df88b7a8ed)). Six numbers in the text disagreed with the code that produced them, among them a held-out RMSE and a Spearman p-value. The abstract claimed that a variant law (b = 0.50, K = 0.75 K_law) kept its largest composite residual at 0.13 dex, inside the tolerance, at all sixteen moduli; recomputed, the residual is 0.313 dex at n = 100 and the variant is inside the tolerance at eleven of the sixteen. The four prime rows of Table 1 were each missing a cell, and `mktables.py` was overwriting the hand-typeset table on every reproduction run.
+
+**Threshold invariance** ([lord-threshold-invariance](https://github.com/LORDOOLAA/threshold-invariance), fixed in [17a198f2](https://github.com/LORDOOLAA/threshold-invariance/commit/17a198f2e2c023e189c91786543bc199ebe70627)). Ten majors, all applied. The paper said the exponent climbs at every step of the accuracy level; a Holm correction over the paper's 35 tests leaves ten standing, so two of those steps are not established at a family-wise rate. The endpoint contrast survives, on an exact randomisation test (p 0.0011 one-sided) rather than on a bootstrap p of 0.0001 that was only the floor of 9,999 draws. The same pass found the pre-registration's coverage paragraph wrong: modulus 125 was named as carrying no usable traces and actually contributes eight runs, so coverage is 16 of 20 moduli, not 15. Each correction is recorded in the paper's `CORRECTIONS.md` or in the commit message with the number that changed and the script that recomputes it.
+
+The checklists were tested before that against two papers with a published record of what was wrong with them: Bem (2011) against Wagenmakers et al., and Maghbooli et al. (2020) against its retraction notice. Of thirteen documented problems the panel found nine, partly found three and missed one, and no finding of its own was contradicted by the record. The miss was structural: no seat read the declarations, and the section reviewer now does. The run, including what it missed and what its verification step caught before it reached a verdict, is in `skills/review-panel/validation/report.md`.
+
+## What is in the repository
+
+128 skills. 107 are copied unchanged from 34 open-source repositories, MIT or Apache-2.0, each with an `ORIGIN.md` naming the upstream commit and a `LICENSE-UPSTREAM`; the table is `CREDITS.md`. The other 21 are written here: twelve standalone skills and the review panel's nine seats, marked as ours in their `SKILL.md` or `ORIGIN.md`.
+
+`skills.json` has one entry per skill: its stage, what it does, what it needs, what it hands to the next stage, and what it cannot do, so work can be routed without opening 128 files.
+
+The repository checks itself. `python3 scripts/check_repo.py` confirms that every skill folder has a `SKILL.md`, that `skills.json` and the tree agree, that every vendored folder carries provenance, and that relative links resolve. On a clean clone it prints `skills found: 128`, 0 errors and 38 warnings: the 19 unresolved relative links explained below, and 19 placeholders in vendored template files.
+
+## Start a project
 
 ```bash
-git clone <this repo> research-skills
-cd my-paper
-python3 ../research-skills/skills/hypothesis-generation/scripts/*.py --help   # or open SKILL.md and follow it
+git clone https://github.com/LORDOOLAA/lord-research-skills
+mkdir my-paper && cd my-paper
+P=../lord-research-skills/skills/capability-profile/scripts/profile.py
+python3 $P --init        # writes capabilities.yaml
+python3 $P --interview   # the eleven questions to fill it in
+python3 $P --check       # blocks on anything unanswered
+python3 $P --route       # which journey, and how deep the study can go
 ```
 
-0. Open `skills/capability-profile/SKILL.md`. Run `profile.py --interview` first: the field, whether you already have a question or only an area, the deadline, what the work is for, solo or team, whether the data exists or must be collected, what ships, what done looks like, and whether you are continuing something. Write down what you actually have, then run `profile.py --check` and `profile.py --route`. The route prints which of the two journeys below you are on and how deep the study can go. Nothing below fits until that is done.
+Then follow the route it prints.
+
+0. **The envelope.** `--interview` asks for the field, whether you already have a question or only an area, the deadline, what the work is for, solo or team, whether the data exists or must be collected, what ships, what done looks like, and whether you are continuing something. Write down what you actually have in `capabilities.yaml`. `--check` blocks on anything unanswered; `--route` prints which of the two journeys below you are on and how deep the study can go. Nothing below fits until that is done.
 1. **Only if you arrived with an area and no question.** `skills/interview-me`, then `skills/scientific-brainstorming`, then `skills/hypothesis-generation` to turn the hunch into a falsifiable claim. If you already have a question, skip this step: `--route` says so, and you go straight to 2.
-2. Novelty and prior art. `skills/check-originality` and `skills/novelty-duplication-advisory` for overlap with existing work, `skills/literature-review` for what already exists, and `skills/systematic-review` when the review itself has to be defensible, plus `skills/research-gap-finder` to confirm the gap is still open.
+2. Novelty and prior art. `skills/check-originality` and `skills/novelty-duplication-advisory` for overlap with existing work, `skills/literature-review` for what already exists, `skills/systematic-review` when the review itself has to be defensible, and `skills/research-gap-finder` to confirm the gap is still open.
 3. Open `skills/metric-choice/SKILL.md`, then `skills/experimental-design/SKILL.md`. Fix the metric and the design before any code.
 4. Open `skills/pytorch-lightning/SKILL.md`, `skills/launch/SKILL.md`, `skills/experiment-tracking/SKILL.md`. Run it, log it, keep it reproducible.
 5. Open `skills/statistical-analysis/SKILL.md` and `skills/interpret-results/SKILL.md`. Decide what the numbers actually support.
 6. Open `skills/scientific-writing/SKILL.md`, then the checkers: `slop-scan`, `number-audit`, `citation-audit`.
 7. Open `skills/review-panel/01-panel/SKILL.md`. Run the panel, fix the majors, then ship.
+
 
 ## Project layout the handoffs assume
 
@@ -238,32 +265,35 @@ Nothing below this line is planned until the envelope is written down. The same 
 
 The checkers are not a separate stage. Each one sits beside the stage it audits and reads that stage's output: `number-audit` reads the prose against `results/`, `figure-check` reads each figure against its JSON card and the CSV behind it, `citation-audit` resolves every DOI and checks the sentence that cites it, `repro-check` reruns the reported numbers, and `preflight` collapses all of it into one submission verdict.
 
-## How the review panel fits
+## The review panel
 
-`review-panel/` is eight reviewers and a decision seat. Each seat reads the whole paper with its own checklist and reports findings as `severity / location / what / fix`. The decision seat weighs them and writes a verdict with majors separated from minors, and names the seat that decided it. Its `validation/` folder records a run against two papers with documented problems. That validation was not blind, the operator knew the answers in advance, so read it as evidence about the checklists, not as a new critique of either paper.
+`skills/review-panel/` is nine seats. `01-panel` packs an isolated, version-pinned copy of the manuscript, dispatches the seven reviewers (section, statistics, novelty, reproducibility, figures and tables, citations, writing) in parallel, each on its own copy, verifies every P0 and P1 finding before it counts, and hands the verified set to `09-decision`, which separates majors from minors and writes the verdict.
+
+Two rules make the verdict mean something. Nothing is a finding without evidence: a quote with a location, a recomputed number, a record that was opened, or a command that was run. And a refuted finding stays in the record, so it is not raised twice. The panel does not edit the paper, and it does not claim to be peer review. `skills/review-panel/README.md` has the seat table and the finding format; `skills/review-panel/validation/` has the run against the two papers with a published record of what was wrong with them.
 
 ## Links that do not resolve
 
-19 relative links in the tree point at files this repository deliberately does not carry. One of them is a test fixture in `idea-posterior` that references a note it never had; the other 18 are real, and each has a reason.
+19 relative links in the tree point at files this repository deliberately does not carry. `scripts/check_repo.py` reports them as warnings rather than errors, and every one has a reason.
 
-- Twelve point at six house rules of `claude-code-my-workflow`, cited by `power-analysis`, `simulation-study`, `data-analysis`, `stata-replication` and `interview-me`. Keeping those six rule files would mean vendoring an 80-file closure covering 29 more skills and the rest of that repository, so the house layer stays out. The rules are readable at the pinned commit: https://github.com/pedrohcgs/claude-code-my-workflow/tree/fe7077463c06e6d1572bb6c13d1b00525a4ff28e/.claude/rules
+- Thirteen point at six house rules of `claude-code-my-workflow`, cited by `power-analysis`, `simulation-study`, `data-analysis`, `stata-replication` and `interview-me`. Keeping those six rule files would mean vendoring the rest of that repository's rules and the skills that cite them, so the house layer stays out. The rules are readable at the pinned commit: https://github.com/pedrohcgs/claude-code-my-workflow/tree/fe7077463c06e6d1572bb6c13d1b00525a4ff28e/.claude/rules
 - Two point from `stata-replication` at `review-paper` and `audit-reproducibility`, which were left out on purpose: the review panel covers review and the checker layer covers reproducibility.
 - One points at `templates/decision-record.md` from `interview-me`, one directory above its upstream skill folder, so it lands above the root here.
 - One points at the `research-co-pilot` changelog from `talk-builder`'s README. The rest of that skill's context is vendored (`docs/skill-network.md`, `docs/research-vault.md`, `examples/talk-builder/`, `commands/research.md`); a changelog for another project at this repository's root would be worse than one dead link.
 - One points from `information-retrieval/msearch` at a `research-skills/discovery/` path that does not exist in its own upstream repository.
+- One is a test fixture in `idea-posterior`, which references a note it never had.
 
 Everything else resolves to a real file.
 
 ## Licences
 
-Every vendored skill keeps its upstream licence as `LICENSE-UPSTREAM`; `CREDITS.md` names repository, path, commit, licence and checked date for each one; `upstream.lock` is the pin list the sync job reads. The twenty-one skills written here say so in their `SKILL.md` or `ORIGIN.md`, and they are MIT under this repository's `LICENSE`, with the vendored skills keeping their own.
+Every vendored skill keeps its upstream licence as `LICENSE-UPSTREAM`; `CREDITS.md` names repository, path, commit, licence and checked date for each one. The twenty-one skills written here say so in their `SKILL.md` or `ORIGIN.md`, and they are MIT under this repository's `LICENSE`, with the vendored skills keeping their own.
 
 Nothing vendored was modified. If you change one, say so in `CREDITS.md`: Apache-2.0 requires it, and a silent edit is how a repo stops matching its pin.
 
 ## Updating
 
-`upstream.lock` holds the commit, licence and checked date per source repository and the vendored path for each skill. An update is: fetch the new commit, diff against the vendored copy, re-copy if the change matters, bump `commit` and `checked`, update `CREDITS.md`.
+`CREDITS.md` holds the commit, licence and checked date per source repository and the vendored path for each skill. The field repositories carry the same lifecycle pins in `upstream.lock`. An update is: fetch the new commit, diff against the vendored copy, re-copy if the change matters, bump `commit` and `checked`, update `CREDITS.md`.
 
 ## Kept out on licence grounds
 
-`joshzyj/open-scholar-skill` (custom Academic Use licence), `borghei/Claude-Skills` (Commons Clause), `Imbad0202/academic-research-skills` (CC BY-NC), `terryfyl/ai-research-army` (a SKILL.md instructs AI systems not to quote it, which disqualifies the repository), plus anything BSD, GPL or unlicensed.
+`joshzyj/open-scholar-skill` (custom Academic Use licence), `borghei/Claude-Skills` (Commons Clause), `Imbad0202/academic-research-skills` (CC BY-NC), plus anything BSD, GPL or unlicensed.

@@ -2,9 +2,9 @@
 
 Everything in `skills/` is either third-party open-source work copied in unchanged, or written for this repository and marked as such. Every vendored folder carries an `ORIGIN.md` naming its upstream, commit, path and licence, and its upstream licence as `LICENSE-UPSTREAM`.
 
-Pinned 2026-12-28. Machine-readable version: `upstream.lock`.
+Pinned 2026-12-28.
 
-**107 vendored skills from 34 repositories (71 MIT, 36 Apache-2.0), plus 21 skills written here.** The review panel additionally runs 3 vendored engines from `OIerYangJZ/Science-Skill`, listed with the shared material at the end of the table.
+**107 vendored skills from 34 repositories (70 MIT, 37 Apache-2.0), plus 21 skills written here.** The review panel additionally runs 3 vendored engines from `OIerYangJZ/Science-Skill`, listed with the shared material at the end of the table.
 
 ## Vendored skills and shared material
 
