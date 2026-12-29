@@ -1,6 +1,6 @@
 # lord-research-skills
 
-A research project, start to finish, as 128 skills an AI agent runs: state the question, check it is still open, design the study, run it, analyse it, write the paper, review the paper, ship the paper and the artefact. One skill per job, in the order the jobs come up.
+A research project, start to finish, as 131 skills an AI agent runs: state the question, check it is still open, design the study, run it, analyse it, write the paper, review the paper, ship the paper and the artefact. One skill per job, in the order the jobs come up.
 
 It is for a researcher with a deadline and an agent that can run code, and for whoever has to believe the result afterwards. Each field repository linked from [lord-research](https://github.com/LORDOOLAA/lord-research) carries this lifecycle plus the skills of one field; this repository is the lifecycle itself, where it is developed.
 
@@ -18,11 +18,11 @@ The checklists were tested before that against two papers with a published recor
 
 ## What is in the repository
 
-128 skills. 107 are copied unchanged from 34 open-source repositories, MIT or Apache-2.0, each with an `ORIGIN.md` naming the upstream commit and a `LICENSE-UPSTREAM`; the table is `CREDITS.md`. The other 21 are written here: twelve standalone skills and the review panel's nine seats, marked as ours in their `SKILL.md` or `ORIGIN.md`.
+131 skills. 107 are copied unchanged from 34 open-source repositories, MIT or Apache-2.0, each with an `ORIGIN.md` naming the upstream commit and a `LICENSE-UPSTREAM`; the table is `CREDITS.md`. The other 24 are written here: fifteen standalone skills and the review panel's nine seats, marked as ours in their `SKILL.md` or `ORIGIN.md`.
 
-`skills.json` has one entry per skill: its stage, what it does, what it needs, what it hands to the next stage, and what it cannot do, so work can be routed without opening 128 files.
+`skills.json` has one entry per skill: its stage, what it does, what it needs, what it hands to the next stage, and what it cannot do, so work can be routed without opening 131 files.
 
-The repository checks itself. `python3 scripts/check_repo.py` confirms that every skill folder has a `SKILL.md`, that `skills.json` and the tree agree, that every vendored folder carries provenance, and that relative links resolve. On a clean clone it prints `skills found: 128`, 0 errors and 38 warnings: the 19 unresolved relative links explained below, and 19 placeholders in vendored template files.
+The repository checks itself. `python3 scripts/check_repo.py` confirms that every skill folder has a `SKILL.md`, that `skills.json` and the tree agree, that every vendored folder carries provenance, and that relative links resolve. On a clean clone it prints `skills found: 131`, 0 errors and 38 warnings: the 19 unresolved relative links explained below, and 19 placeholders in vendored template files.
 
 ## Start a project
 
