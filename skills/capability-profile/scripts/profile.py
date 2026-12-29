@@ -9,6 +9,7 @@ Usage:
   profile.py --plan PLAN [--dir DIR]
   profile.py --minimal [--dir DIR]
   profile.py --template-plan [--dir DIR]
+  profile.py --self-test
 
 Exit codes: 0 clean, 1 problems found, 2 bad usage.
 """
@@ -464,6 +465,62 @@ def minimal(p):
     print("If that does not fit, shrink the claim, not the honesty: a narrower question answered")
     print("inside the envelope is a paper; a wide one that cannot run is a proposal.")
 
+def _fixture(**frame):
+    """A complete profile with one answer varied, so a self-test varies one thing at a time."""
+    f = {"field": "x", "starting_point": "area", "question": "", "purpose": "journal", "team": "solo",
+         "team_roles": "", "data_status": "exists", "deliverable": "paper", "done": "a paper",
+         "continuing": "no", "citation_style": "apa7"}
+    f.update(frame)
+    return {"project": "t", "frame": f,
+            "time": {"start": "2026-12-01", "deadline": "2027-03-01", "hours_per_week_available": 10},
+            "money": {"total_usd": 0, "committed_usd": 0, "notes": "nothing spent"},
+            "people": [{"name": "a", "role": "pi", "hours_per_week": 5, "weeks": 10}]}
+
+def _has(items, *words):
+    return any(all(w in x for w in words) for x in items)
+
+def self_test():
+    """The rules this file exists to enforce, each on a fixture. A blank style and an unset
+    style are different answers, and a style that is unset is only fatal at the writing stage."""
+    cases = []
+
+    def case(name, fn):
+        cases.append((name, fn))
+
+    case("blank citation_style is a blocker", lambda: _has(check_profile(_fixture(citation_style=""))[0], "citation_style", "not answered"))
+    case("blank citation_style raises no unset warning", lambda: not _has(check_profile(_fixture(citation_style=""))[1], "citation_style"))
+    case("unset citation_style is not a blocker", lambda: not _has(check_profile(_fixture(citation_style="unset"))[0], "citation_style"))
+    case("unset citation_style is a warning", lambda: _has(check_profile(_fixture(citation_style="unset"))[1], "citation_style", "not yet fixed"))
+    case("unset blocks a plan at the write stage", lambda: _has(check_plan(_fixture(citation_style="unset"), {"stage": "write", "requires": {"weeks": 4}}), "citation_style", "still unset"))
+    case("unset blocks a plan at the submit stage", lambda: _has(check_plan(_fixture(citation_style="unset"), {"stage": "submit", "requires": {"weeks": 4}}), "citation_style", "still unset"))
+    case("unset does not block a plan at the design stage", lambda: not _has(check_plan(_fixture(citation_style="unset"), {"stage": "design", "requires": {"weeks": 4}}), "citation_style"))
+    case("unset does not block a plan with no stage", lambda: not _has(check_plan(_fixture(citation_style="unset"), {"requires": {"weeks": 4}}), "citation_style"))
+    case("unset does not block a talk at the write stage", lambda: not _has(check_plan(_fixture(citation_style="unset", deliverable="talk"), {"stage": "write", "requires": {"weeks": 4}}), "citation_style"))
+    case("a fixed style passes the write stage", lambda: not _has(check_plan(_fixture(citation_style="apa7"), {"stage": "write", "requires": {"weeks": 4}}), "citation_style"))
+    case("apa7 is accepted", lambda: not _has(check_profile(_fixture(citation_style="apa7"))[0], "citation_style"))
+    case("chicago notes is accepted", lambda: not _has(check_profile(_fixture(citation_style="chicago-notes"))[0], "citation_style"))
+    case("a bst path is accepted", lambda: not _has(check_profile(_fixture(citation_style="bst:refs/apa.bst"))[0], "citation_style"))
+    case("a named venue is accepted", lambda: not _has(check_profile(_fixture(citation_style="venue:NeurIPS"))[0], "citation_style"))
+    case("venue alone is accepted", lambda: not _has(check_profile(_fixture(citation_style="venue"))[0], "citation_style"))
+    case("a prose style is rejected", lambda: _has(check_profile(_fixture(citation_style="APA 7"))[0], "citation_style", "not a citation style"))
+    case("an unknown style is rejected", lambda: _has(check_profile(_fixture(citation_style="harvard"))[0], "citation_style", "not a citation style"))
+    case("an empty bst path is rejected", lambda: _has(check_profile(_fixture(citation_style="bst:"))[0], "citation_style", "not a citation style"))
+    case("a clean profile has no blockers", lambda: not check_profile(_fixture())[0])
+    case("committed over total is a blocker", lambda: _has(check_profile({**_fixture(), "money": {"total_usd": 10, "committed_usd": 20}})[0], "committed exceeds total"))
+
+    failed = 0
+    for name, fn in cases:
+        try:
+            ok = bool(fn())
+        except Exception as e:
+            ok = False
+            name = "%s (raised %s)" % (name, e)
+        if not ok:
+            failed += 1
+            print("FAIL", name)
+    print("%d/%d passed" % (len(cases) - failed, len(cases)))
+    return 1 if failed else 0
+
 def main():
     ap = argparse.ArgumentParser(description="Capability and constraint profile")
     ap.add_argument("--init", action="store_true")
@@ -473,9 +530,12 @@ def main():
     ap.add_argument("--plan")
     ap.add_argument("--minimal", action="store_true")
     ap.add_argument("--template-plan", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--dir", default=".")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    if a.self_test:
+        return self_test()
     cap = os.path.join(a.dir, "capabilities.yaml")
     if a.init:
         if os.path.exists(cap):

@@ -82,8 +82,10 @@ this is the order a copy editor reads them:
    names, edition and volume forms, and the treatment of `doi:` versus a full URL.
 
 For `venue` or `venue:NAME`, the venue's own published style governs and overrides any
-general choice, so check against the venue's author guide or template and say in the report
-which document you checked against. Where you cannot obtain that guide, say so and check the
+general choice, so check against the venue's author guide or template. **Name the document
+and the part of it you used**, because "checked against the venue guide" cannot be checked
+by anyone else and "Springer's reference style guide, section 4.1" can. Where you cannot
+obtain the guide, say which document you looked for and did not find, then check the
 mechanical items above, which every style agrees on.
 
 **When the field says `unset`, do not pick a style.** Report that the citation style is not
@@ -150,6 +152,9 @@ source or removes the claim.
 
 ## Report
 
+- **The style check, with its evidence**: the style the profile names, the document and
+  section you checked the form against, and the deviations you found. When the style is
+  unset, say so and say what the pairing-only pass covered instead.
 - **Must fix**: confirmed errors (nonexistent entries, wrong authors or volume,
   retractions) and sentences the cited work does not support. For each: the
   current text, the correct information, the record link, the affected sentence.

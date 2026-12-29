@@ -108,6 +108,10 @@ This skill asks what the project is first, because that decides which envelope m
 
    The assumption list is what a reviewer reads when the numbers look too good, and what the next person reads when the GPUs are taken away.
 
+`profile.py --self-test` runs the rules that matter against fixtures, so a change to the
+script is caught rather than trusted: a blank style and an unset style are different answers,
+unset blocks only at the writing stage, and a talk is not blocked by it at all.
+
 ## What the checker catches
 
 - A frame with no field, no purpose, no deliverable, no citation style, or no answer to what done looks like.
