@@ -10,6 +10,7 @@ Usage:
   tex_bib.py main.tex --out work/refs.bib          # write the .bib, print a summary
   tex_bib.py main.tex --out work/refs.bib --json   # the same summary, machine-readable
   tex_bib.py main.tex --check work/refs.bib        # keys in the .tex against keys in the .bib
+  tex_bib.py --self-test                           # the author parser, on the shapes it meets
 
 Exit codes: 0 ok, 1 no bibliography found or the check failed, 2 bad usage.
 """
@@ -52,7 +53,9 @@ def bib_escape(value):
 def parse_authors(before_year):
     names = []
     for family, given in NAME.findall(before_year):
-        family = family.strip().rstrip(",")
+        # "Doe, A. and Roe, R." splits into "Doe" and "and Roe": the separator is not a
+        # surname, and joining it again with " and " produced "and and" in the .bib.
+        family = re.sub(r"^(?:and|&)\s+", "", family.strip().rstrip(",")).strip()
         given = one_line(given)
         if family:
             names.append(f"{family}, {given}".strip().rstrip(","))
@@ -155,14 +158,38 @@ def parse(tex):
     return entries
 
 
+SELF_TEST = [
+    ("two authors joined by and", "Doe, A. and Roe, R. ", "Doe, A. and Roe, R."),
+    ("two authors separated by a comma", "Doe, A., Roe, R. ", "Doe, A. and Roe, R."),
+    ("one author", "Smith, J. ", "Smith, J."),
+    ("three authors joined by and", "Doe, A. and Roe, R. and Poe, E. ", "Doe, A. and Roe, R. and Poe, E."),
+    ("no author of that shape is kept as written", "The Committee ", "The Committee"),
+]
+
+def self_test():
+    failed = 0
+    for name, given, want in SELF_TEST:
+        got = parse_authors(given)
+        if got != want:
+            failed += 1
+            print("FAIL %s: %r -> %r, wanted %r" % (name, given, got, want))
+        if "and and" in got:
+            failed += 1
+            print("FAIL %s: doubled separator in %r" % (name, got))
+    print("%d/%d passed" % (len(SELF_TEST) - failed, len(SELF_TEST)))
+    return 1 if failed else 0
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("tex")
+    ap.add_argument("tex", nargs="?")
     ap.add_argument("--out", help="write the .bib here")
     ap.add_argument("--check", help="a .bib to compare keys against the .tex")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
 
+    if a.self_test:
+        return self_test()
     if not a.out and not a.check:
         print("give --out to write a .bib, or --check to compare one", file=sys.stderr)
         return 2
