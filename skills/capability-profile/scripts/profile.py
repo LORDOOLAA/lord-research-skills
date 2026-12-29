@@ -29,6 +29,8 @@ frame:                      # the entry interview. Answer it before anything is 
   team_roles: ""            # if team: who does what. Hours go under people:
   data_status: ""           # exists | collect | both
   deliverable: ""           # paper | paper+code | paper+code+data | talk | thesis | report
+  citation_style: ""        # the style the target requires: venue | venue:NAME | apa7 | mla9 | chicago-author-date
+                            # | chicago-notes | ieee | vancouver | bst:PATH, or unset when no venue is chosen yet
   done: ""                  # what done looks like to you, in one sentence
   continuing: ""            # no, or what it continues: draft, dataset, code, rejected submission
 
@@ -87,6 +89,7 @@ time:
 PLAN_TEMPLATE = """\
 # What the study needs. Anything not listed is not required.
 name: ""
+stage: ""                   # design | run | analyse | write | submit. The citation style has to be fixed by write.
 scope:                      # what the plan asks the study to contain. Capped by the time tier.
   experiments: 0
   baselines: 0
@@ -148,6 +151,27 @@ FRAME_CHOICES = {
     "deliverable": ["paper", "paper+code", "paper+code+data", "talk", "thesis", "report"],
 }
 
+# The style a reference list has to be in. "venue" means the target's own style and overrides
+# the general one, because the venue's own style is the thing that decides. "unset" is a real
+# answer, not a blank: no venue has been chosen yet, so no style is fixed yet.
+CITATION_STYLES = ["venue", "apa7", "mla9", "chicago-author-date", "chicago-notes", "ieee", "vancouver", "unset"]
+WRITING_STAGES = ("write", "submit")
+
+def citation_style_of(p):
+    return str(((p.get("frame") or {}).get("citation_style")) or "").strip().lower()
+
+def citation_style_problem(v):
+    """None when the value is usable, else the sentence that says what is allowed."""
+    s = str(v or "").strip().lower()
+    if s in CITATION_STYLES:
+        return None
+    if s.startswith("bst:") and len(s) > 4:
+        return None
+    if s.startswith("venue:") and len(s) > 6:
+        return None
+    return ("%r is not a citation style. One of: %s, venue:NAME, bst:PATH, or unset when no venue is chosen yet."
+            % (v, ", ".join(CITATION_STYLES)))
+
 # weeks left, tier, label, experiments, baselines, ablations, seeds
 DEPTH = [
     (6, "sprint", "six weeks or fewer", 1, 1, 1, 3),
@@ -165,6 +189,9 @@ INTERVIEW = [
     ("team_roles", "If team: who does what, and who owns which part. Hours go under people:."),
     ("data_status", "Does the data already exist, or does it have to be collected? exists | collect | both."),
     ("deliverable", "What ships? paper | paper+code | paper+code+data | talk | thesis | report."),
+    ("citation_style", "Which citation style does the target require? venue (the venue's own, which overrides any general "
+                       "choice) | venue:NAME | apa7 | mla9 | chicago-author-date | chicago-notes | ieee | vancouver | "
+                       "bst:PATH. Write unset only if no venue is chosen yet; it has to be fixed before writing."),
     ("done", "What does done look like to you? One sentence."),
     ("continuing", "Are you continuing something already started? no, or what exists: draft, dataset, code, reviews."),
     ("time", "What is the deadline, and what does it mean: a course end, a submission date, a defence?"),
@@ -197,6 +224,13 @@ def check_frame(p):
         problems.append("frame/question: starting_point is area but a question is written down. If it is a real question, set starting_point to question so ideation is skipped.")
     if str(f.get("team") or "").strip().lower() == "team" and is_blank(f.get("team_roles")):
         problems.append("frame/team_roles: team is set and nobody's role is written down.")
+    cs = f.get("citation_style")
+    if is_blank(cs):
+        problems.append("frame/citation_style: not answered. Which style does the target require: venue, apa7, mla9, chicago-author-date, chicago-notes, ieee, vancouver, bst:PATH, or unset if no venue is chosen yet.")
+    else:
+        bad = citation_style_problem(cs)
+        if bad:
+            problems.append("frame/citation_style: %s" % bad)
     if is_blank(f.get("done")):
         problems.append("frame/done: no definition of done. One sentence in their words, or the project has no edge.")
     if is_blank(f.get("continuing")):
@@ -214,6 +248,11 @@ def route(p):
     deliv = str(f.get("deliverable") or "").strip().lower()
     out = []
     out.append("Entry: skills/capability-profile (this file). Field: %s." % (f.get("field") or "not answered"))
+    cs = citation_style_of(p)
+    if cs and cs != "unset":
+        out.append("Citation style: %s." % cs)
+    elif cs == "unset":
+        out.append("Citation style: not yet fixed. Legitimate until a venue is chosen; it has to be set before the writing stage, or the citation reviewer has nothing to check the form against.")
     out.append("")
     out.append("Branch: starting_point is %s" % (sp or "not answered"))
     if sp == "question":
@@ -266,6 +305,9 @@ def check_profile(p):
     if is_blank(p.get("project")):
         problems.append("project: no name. One line, so the profile is findable.")
     problems += check_frame(p)
+    cs = citation_style_of(p)
+    if cs == "unset":
+        warnings.append("frame/citation_style: not yet fixed. That is legitimate before a venue is chosen; it becomes a blocker once the plan reaches the writing stage, because a reference list cannot be checked against a style nobody picked.")
     c = p.get("compute") or {}
     devices = c.get("devices") or []
     cloud = c.get("cloud") or {}
@@ -320,8 +362,16 @@ def weeks_left(t, today=None):
     today = today or datetime.date.today()
     return max(0, (dd - today).days / 7.0)
 
+PAPER_LIKE = ("paper", "paper+code", "paper+code+data", "thesis", "report")
+
 def check_plan(p, plan):
     problems = []
+    stage = str(plan.get("stage") or "").strip().lower()
+    deliv = str(((p.get("frame") or {}).get("deliverable")) or "").strip().lower()
+    cs = citation_style_of(p)
+    if stage in WRITING_STAGES and deliv in PAPER_LIKE and (cs == "" or cs == "unset"):
+        problems.append("frame/citation_style: the plan is at the %s stage and the citation style is still %s. A reference list cannot be checked against a style nobody chose: set venue, venue:NAME, apa7, mla9, chicago-author-date, chicago-notes, ieee, vancouver, or bst:PATH."
+                        % (stage, "unset" if cs == "unset" else "unanswered"))
     req = plan.get("requires") or {}
     c = p.get("compute") or {}
     devices = c.get("devices") or []

@@ -34,7 +34,7 @@
       "stage": "envelope",
       "what": "Write down what the researcher actually has before anything is planned: compute (which GPUs, how much VRAM, how many, how many bookable hours, cloud budget), instruments and lab equipment by name, software and licences, ...",
       "input": "nothing yet, just the researcher",
-      "hands": "capabilities.yaml, the route and the depth tier",
+      "hands": "capabilities.yaml, including the citation style the target requires, the route and the depth tier",
       "cannot": "does not plan the study; a plan that needs what is not in the profile is refused"
     },
     {
@@ -986,10 +986,10 @@
       "name": "07-citation-reviewer",
       "path": "skills/review-panel/07-citation-reviewer",
       "stage": "review",
-      "what": "Verify every reference in a paper and every sentence that cites one.",
+      "what": "Verify every reference in a paper, every sentence that cites one, and that the reference list and in-text citations are in the citation style the target requires.",
       "input": "a draft and references",
       "hands": "a citation report",
-      "cannot": "does not judge relevance"
+      "cannot": "does not judge relevance, and does not pick a citation style the author has not chosen"
     },
     {
       "name": "08-writing-reviewer",
