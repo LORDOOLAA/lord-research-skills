@@ -47,6 +47,16 @@ who has read the section reviewer's report starts agreeing with it. Cross-readin
 happens once, at the decision step, where disagreement between reviewers is
 preserved rather than smoothed away.
 
+That is the panel as designed. It is not always the panel as run: one agent cannot
+start seven, and the runs recorded in this repository were one operator working
+through the seats in order. `01-panel` states that mode rather than leaving it
+implied, with its procedure (a fixed order, each seat written from the pack alone,
+no cross-reading until the decision), the intake record that says which kind of
+run it was, and what replaces the independence a sequential run cannot have: the
+verification pass re-opens every P0 and P1 against the artefact, and the decision
+step is told the run was sequential. A sequential run is an approximation of the
+panel, and a good one where the seats execute rather than judge.
+
 ## Shared conventions
 
 Every role writes the same shape of finding, so the decision step can weigh them

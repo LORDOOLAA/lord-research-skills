@@ -62,8 +62,8 @@ Two real panel runs, both recorded from the agent's own tool-call trace:
 | `2026-12-28-composite-panel` (LORDOOLAA/lord-grokking-composite at 3335747) | 108 | 5 | 6 |
 | `2026-12-28-threshold-panel` (LORDOOLAA/lord-threshold-invariance at 75d787b5) | 84 | 7 | 7 |
 
-Thirteen events, eleven clusters. Four clusters had an artefact a guard could be
-run against, and those four are `applied`: the guard exists, the replay accepts
+Thirteen events, eleven clusters. Six clusters have an artefact a guard can be
+run against, and those six are `applied`: the guard exists, the replay accepts
 it, and the fix commit that a human wrote is the control that it passes on.
 
 | cluster | guard | what the control is |
@@ -72,20 +72,21 @@ it, and the fix commit that a human wrote is the control that it passes on.
 | `table-cell-count` | `06-figures-tables-reviewer/scripts/tablecheck.py` | Table 1 after b44c6cf, and Table 2, untouched |
 | `p-value-resolution` | `03-statistics-reviewer/scripts/pvalue_resolution.py` | the corrected claims after 17a198f |
 | `pin-all-manuscripts` | `01-panel/scripts/pin_instruction.py` | `01-panel/SKILL.md` at HEAD, after 5d2103f |
+| `integrity-scan-no-dedupe` | `05-reproducibility-reviewer/scripts/scan_grouped.py` | the composite fixture, which is one idiom at four sites, and a control of three distinct ones |
+| `panel-serial-dispatch` | `01-panel/scripts/dispatch_mode.py` | `01-panel/SKILL.md` at 5d2103f, before the single-operator mode, and at HEAD after it |
 
-The other seven are `needs-guard`, each with the reason it is blocked. Three of
-them belong to another repository (`cv.py` in `skills/citation-audit`, the
-integrity scan in `vendor/science-skill`), two need a runner that a single agent
-cannot provide, one needs a fixture that does not exist yet, and one needs a
-scored pre-registration to test a new seat against.
+The other five are `needs-guard`, each with the reason it is blocked. Two of
+them belong to another repository (`cv.py` in `skills/citation-audit`), one needs
+a runner that a single agent cannot provide, one needs a fixture that does not
+exist yet, and one needs a scored pre-registration to test a new seat against.
 
 ## What is missing, in the order it should be fixed
 
 1. **A runner for the panel.** Two of the thirteen events are the same structural
    fact: the panel is written for seven parallel reviewers and is run by one
-   agent. No edit to the text fixes that. Either the panel gets a dispatch mode
-   that runs one agent per seat, or its README says plainly that a single-operator
-   run is a sequential approximation, which the two run records then confirm.
+   agent. The text now says so and carries the single-operator procedure, with a
+   lint and a replay that keep it there; what is still missing is the thing the
+   text approximates, a dispatch mode that actually starts one agent per seat.
 2. **A fixture for the two citation failures.** They are the only failures with a
    named fix that this repository cannot test, because the engine lives in another
    skill. A recorded response cache would make `cv.py audit` replayable offline.

@@ -10,10 +10,6 @@ Group identical idioms and print one line per idiom with its count.
 Guard: `skills/review-panel/05-reproducibility-reviewer/scripts/scan_grouped.py`  
 Replay check: `integrity-scan-grouped`
 
-The scan is vendored and stays byte-identical, so the grouping is a wrapper that runs it
-unchanged and groups the hits. On the composite fixture: 12 leads in 7 idioms on 6 files,
-5 leads repeating an idiom already listed.
-
 ## What blocks it
 
 The scan is vendored. A local edit is overwritten by the next vendor sync, so the change has to go upstream.
@@ -34,4 +30,4 @@ The scan is vendored. A local edit is overwritten by the next vendor sync, so th
 
 ## Acceptance
 
-Not accepted until `skills/replay/scripts/replay.py run --proposal integrity-scan-no-dedupe` passes every case of `None` and no control case anywhere in the suite fails.
+Not accepted until `skills/replay/scripts/replay.py run --proposal integrity-scan-no-dedupe` passes every case of `integrity-scan-grouped` and no control case anywhere in the suite fails.

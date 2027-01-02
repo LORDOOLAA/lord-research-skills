@@ -2,9 +2,10 @@
  "panel-serial-dispatch": {
   "title": "The panel assumes seven reviewers dispatched in parallel",
   "target": "skills/review-panel/01-panel",
-  "guard": null,
+  "guard": "skills/review-panel/01-panel/scripts/dispatch_mode.py",
   "requirement": "Either a runner that dispatches one agent per seat, or an explicit single-operator mode in the skill text that says what independence is lost and what replaces it.",
-  "blocked_by": "A task agent cannot spawn agents. Until the panel runs where it can, the only honest fix is the text."
+  "blocked_by": "A task agent cannot spawn agents. Until the panel runs where it can, the only honest fix is the text.",
+  "check": "panel-single-operator"
  },
  "pin-all-manuscripts": {
   "title": "The documented pack command pinned one manuscript file, not all of them",
@@ -62,9 +63,10 @@
  "integrity-scan-no-dedupe": {
   "title": "The integrity scan reports the same idiom once per hit",
   "target": "skills/review-panel/vendor/science-skill",
-  "guard": null,
+  "guard": "skills/review-panel/05-reproducibility-reviewer/scripts/scan_grouped.py",
   "requirement": "Group identical idioms and print one line per idiom with its count.",
-  "blocked_by": "The scan is vendored. A local edit is overwritten by the next vendor sync, so the change has to go upstream."
+  "blocked_by": "The scan is vendored. A local edit is overwritten by the next vendor sync, so the change has to go upstream.",
+  "check": "integrity-scan-grouped"
  },
  "no-preregistration-genre": {
   "title": "The panel has no seat that can review a pre-registration",

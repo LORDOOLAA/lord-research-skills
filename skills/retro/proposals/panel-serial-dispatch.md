@@ -1,11 +1,14 @@
 # panel-serial-dispatch: The panel assumes seven reviewers dispatched in parallel
 
-State: **needs-guard**. Target: `skills/review-panel/01-panel`.
+State: **applied**. Target: `skills/review-panel/01-panel`.
 Seen in 2 run(s): 2026-12-28-composite-panel, 2026-12-28-threshold-panel. 2 event(s), 2 attempt(s) in the trace, 0 extra tool call(s).
 
 ## What the edit has to do
 
 Either a runner that dispatches one agent per seat, or an explicit single-operator mode in the skill text that says what independence is lost and what replaces it.
+
+Guard: `skills/review-panel/01-panel/scripts/dispatch_mode.py`  
+Replay check: `panel-single-operator`
 
 ## What blocks it
 
@@ -27,4 +30,4 @@ A task agent cannot spawn agents. Until the panel runs where it can, the only ho
 
 ## Acceptance
 
-Not accepted until `skills/replay/scripts/replay.py run --proposal panel-serial-dispatch` passes every case of `None` and no control case anywhere in the suite fails.
+Not accepted until `skills/replay/scripts/replay.py run --proposal panel-serial-dispatch` passes every case of `panel-single-operator` and no control case anywhere in the suite fails.

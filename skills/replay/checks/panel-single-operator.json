@@ -1,0 +1,22 @@
+{
+ "id": "panel-single-operator",
+ "proposal": "panel-serial-dispatch",
+ "kind": "instruction",
+ "what": "The panel's dispatch lint fails 01-panel/SKILL.md as it stood when the two runs read it, which told the operator to launch seven reviewers in parallel and offered no other mode, and passes the file at HEAD, which states the single-operator procedure, the record that says a run was sequential, and what replaces the independence it cannot have.",
+ "proves": "The parallel dispatch is qualified rather than assumed, and the text carries the procedure one operator has to follow plus the intake record that tells a sequential run apart from a parallel one.",
+ "does_not_prove": "That an operator follows it, or that a sequential run finds what seven independent agents would. This is a lint on prose; the independence a parallel dispatch buys cannot be recovered by a sentence, and the run record still has to be read to know which kind of run produced a verdict.",
+ "cases": [
+  {
+   "name": "recorded defect: 01-panel/SKILL.md at 5d2103f, the version both runs were read against",
+   "command": ["{skill}/01-panel/scripts/dispatch_mode.py", "{fixtures}/panel_dispatch_prefix.md"],
+   "expect_exit": 1,
+   "expect_stdout": ["the text dispatches reviewers in parallel and offers no single-operator mode"]
+  },
+  {
+   "name": "control: 01-panel/SKILL.md at HEAD, after the single-operator mode",
+   "command": ["{skill}/01-panel/scripts/dispatch_mode.py", "{panel}"],
+   "expect_exit": 0,
+   "expect_stdout": ["single-operator mode stated with its procedure, its record"]
+  }
+ ]
+}

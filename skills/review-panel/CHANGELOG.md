@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.2, 2027-01-02, after the retro pass
+
+**`01-panel` gains a single-operator mode.** Phase 2 told the operator to launch
+seven reviewers in the same message so they run in parallel. One agent cannot
+start seven, and both recorded runs were one operator working through the seats
+in order while the text described a parallel dispatch, so the weaker run was
+described as the stronger one and nothing in the skill said so.
+
+The dispatch paragraph is now qualified by what the environment can actually do,
+and the skill carries the mode: a fixed order, each seat written from the pack
+alone with no earlier report in view, no cross-reading until the decision, the
+mode recorded in the intake file, and what replaces the independence a sequential
+run cannot have. The verification pass re-opens every P0 and P1 against the
+artefact rather than against the report that raised it, and the decision step is
+told the run was sequential, so a repeated finding weighs less than two agents
+agreeing would.
+
+`01-panel/scripts/dispatch_mode.py` lints the text, and
+`skills/replay/checks/panel-single-operator.json` fails the file as both runs read
+it and passes the file at HEAD.
+
 ## v1.1, 2026-12-28, after the validation run
 
 The panel was run on two papers with documented problems: Bem (2011), against

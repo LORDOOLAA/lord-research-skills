@@ -271,7 +271,7 @@ The checkers are not a separate stage. Each one sits beside the stage it audits 
 
 ## The review panel
 
-`skills/review-panel/` is nine seats. `01-panel` packs an isolated, version-pinned copy of the manuscript, dispatches the seven reviewers (section, statistics, novelty, reproducibility, figures and tables, citations, writing) in parallel, each on its own copy, verifies every P0 and P1 finding before it counts, and hands the verified set to `09-decision`, which separates majors from minors and writes the verdict.
+`skills/review-panel/` is nine seats. `01-panel` packs an isolated, version-pinned copy of the manuscript, dispatches the seven reviewers (section, statistics, novelty, reproducibility, figures and tables, citations, writing) in parallel when the environment can start one agent per seat, each on its own copy, verifies every P0 and P1 finding before it counts, and hands the verified set to `09-decision`, which separates majors from minors and writes the verdict. When it cannot start seven, which is how every recorded run was made, the skill's single-operator mode runs the seats in sequence, records that in the intake file, and the verification pass stands in for the independence a parallel dispatch buys.
 
 Two rules make the verdict mean something. Nothing is a finding without evidence: a quote with a location, a recomputed number, a record that was opened, or a command that was run. And a refuted finding stays in the record, so it is not raised twice. The panel does not edit the paper, and it does not claim to be peer review. `skills/review-panel/README.md` has the seat table and the finding format; `skills/review-panel/validation/` has the run against the two papers with a published record of what was wrong with them.
 

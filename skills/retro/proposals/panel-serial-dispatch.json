@@ -2,7 +2,7 @@
  "cluster": "panel-serial-dispatch",
  "title": "The panel assumes seven reviewers dispatched in parallel",
  "target": "skills/review-panel/01-panel",
- "state": "needs-guard",
+ "state": "applied",
  "runs": [
   "2026-12-28-composite-panel",
   "2026-12-28-threshold-panel"
@@ -11,8 +11,8 @@
  "attempts_in_trace": 2,
  "extra_tool_calls": 0,
  "requirement": "Either a runner that dispatches one agent per seat, or an explicit single-operator mode in the skill text that says what independence is lost and what replaces it.",
- "guard": null,
- "check": null,
+ "guard": "skills/review-panel/01-panel/scripts/dispatch_mode.py",
+ "check": "panel-single-operator",
  "blocked_by": "A task agent cannot spawn agents. Until the panel runs where it can, the only honest fix is the text.",
  "evidence": [
   {

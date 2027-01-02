@@ -1,6 +1,6 @@
 ---
 name: panel
-description: Run a referee panel over a finished manuscript. Packs an isolated, version-pinned copy, dispatches the seven reviewers (section, statistics, novelty, reproducibility, figures and tables, citations, writing) in parallel, verifies every claimed error before it counts, and hands the verified set to the decision step. Use when the user asks for a full review, a pre-submission check, a mock referee report, a "what would a reviewer say" pass, a re-review after revision, or a diagnosis after rejection. This skill owns process; the reviewers own the findings.
+description: Run a referee panel over a finished manuscript. Packs an isolated, version-pinned copy, dispatches the seven reviewers (section, statistics, novelty, reproducibility, figures and tables, citations, writing) in parallel when the environment can start one agent per seat and states the single-operator procedure for when it cannot, verifies every claimed error before it counts, and hands the verified set to the decision step. Use when the user asks for a full review, a pre-submission check, a mock referee report, a "what would a reviewer say" pass, a re-review after revision, or a diagnosis after rejection. This skill owns process; the reviewers own the findings.
 argument-hint: "[manuscript directory or single file] [target venue] [--roles r1,r2,...] [--quick]"
 license: MIT
 ---
@@ -100,8 +100,9 @@ Record the hashes from `PIN.json` in the intake file. Every report carries them.
 
 ## Phase 2: Dispatch
 
-Launch one reviewer per role, all in the same message so they run in parallel,
-each with the prompt in `references/reviewer-prompt.md`. Each gets:
+When the environment can start one agent per role, launch them all in the same
+message so they run in parallel, each with the prompt in
+`references/reviewer-prompt.md`. Each gets:
 
 - its own `work-<role>/` copy and its own output path `reports/<role>.md`;
 - the genre, the venue criteria, and its own checklist from its own skill;
@@ -111,6 +112,37 @@ each with the prompt in `references/reviewer-prompt.md`. Each gets:
 Do not give a reviewer another reviewer's report, and do not summarise the paper
 for it. A reviewer that has been told what the paper is about cannot discover
 that the paper is about something else.
+
+### Single-operator mode
+
+One agent cannot start seven. Most runs of this panel are one operator working
+through the seats one after another, and this text used to describe that as a
+parallel dispatch anyway, which made the weaker run look like the stronger one.
+
+Unless you can show the seven started together, run the panel in single-operator
+mode and write `dispatch: single-operator` in the intake file beside the pinned
+hashes, so the record says which kind of run produced the verdict.
+
+The procedure is the part that is not negotiable:
+
+1. Fixed order, 02 to 08, finishing one seat before opening the next.
+2. Each seat is written from the pack alone. Do not reread the previous seat's
+   report while writing the next one and do not carry its findings forward.
+3. No cross-reading until the decision step. That is where disagreement is
+   supposed to surface, and it cannot if the seats have already agreed.
+
+What independence bought and what replaces it: seven agents cannot contaminate
+each other, and one operator can. What stands in for that is the verification
+pass in Phase 3, which re-opens every P0 and P1 against the artefact rather than
+against the report that raised it, and the decision step, which is told the run
+was sequential and weighs a repeated finding accordingly: two seats agreeing in
+one head is weaker evidence than two agents agreeing, and the verdict says so.
+
+A sequential run is an approximation of the panel, not the panel. It is a good
+approximation when the seats execute, because a recomputed number, an opened
+record or a run file does not care who is reading it. It is a weak one when the
+seats judge, because a judgement made after another judgement is not
+independent. Say which seats executed, next to what the panel could not do.
 
 **Role routing.** Reviewers will find defects that belong to another role. The
 rule is: record it where you found it, and cross-reference. A statistics
